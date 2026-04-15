@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rolled Ring Forging Calculator</title>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <main class="layout">
+    <section class="panel">
+      <p class="eyebrow">Rolled Ring Forging</p>
+      <h1>Calculator scaffold</h1>
+      <p class="lede">Enter baseline geometry to calculate a minimal process result and preview the ring in SVG.</p>
+
+      <form id="calculation-form" class="form">
+        <label>
+          Initial outer diameter, mm
+          <input type="number" name="initialOuterDiameterMm" min="1" step="0.1" value="500" required>
+        </label>
+        <label>
+          Initial inner diameter, mm
+          <input type="number" name="initialInnerDiameterMm" min="1" step="0.1" value="220" required>
+        </label>
+        <label>
+          Final outer diameter, mm
+          <input type="number" name="finalOuterDiameterMm" min="1" step="0.1" value="650" required>
+        </label>
+        <label>
+          Height, mm
+          <input type="number" name="heightMm" min="1" step="0.1" value="120" required>
+        </label>
+        <label>
+          Wall thickness, mm
+          <input type="number" name="wallThicknessMm" min="1" step="0.1" value="95" required>
+        </label>
+        <label>
+          Material coefficient
+          <input type="number" name="materialCoefficient" min="0.1" step="0.01" value="1.05" required>
+        </label>
+        <button type="submit">Calculate</button>
+      </form>
+    </section>
+
+    <section class="panel panel-results">
+      <div class="result-header">
+        <div>
+          <p class="eyebrow">Result</p>
+          <h2>Output parameters</h2>
+        </div>
+        <p id="status" class="status">Ready for calculation.</p>
+      </div>
+
+      <dl id="result-grid" class="result-grid">
+        <div>
+          <dt>Final inner diameter</dt>
+          <dd id="finalInnerDiameter">-</dd>
+        </div>
+        <div>
+          <dt>Average diameter</dt>
+          <dd id="averageDiameter">-</dd>
+        </div>
+        <div>
+          <dt>Radial reduction</dt>
+          <dd id="radialReduction">-</dd>
+        </div>
+        <div>
+          <dt>Estimated volume</dt>
+          <dd id="estimatedVolume">-</dd>
+        </div>
+      </dl>
+
+      <p id="recommendation" class="recommendation">No calculation performed yet.</p>
+
+      <svg id="ring-preview" class="preview" viewBox="0 0 320 320" role="img" aria-label="Ring drawing preview">
+        <rect width="320" height="320" rx="24" class="preview-bg"></rect>
+        <circle id="outer-ring" cx="160" cy="160" r="110" class="outer-ring"></circle>
+        <circle id="inner-ring" cx="160" cy="160" r="62" class="inner-ring"></circle>
+        <text x="160" y="302" text-anchor="middle" class="preview-caption">SVG placeholder</text>
+      </svg>
+    </section>
+  </main>
+
+  <script src="/site.js"></script>
+</body>
+</html>
