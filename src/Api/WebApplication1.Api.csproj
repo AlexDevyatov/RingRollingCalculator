@@ -11,4 +11,10 @@
     <ProjectReference Include="..\Domain\WebApplication1.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="Data\parameter-table.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>

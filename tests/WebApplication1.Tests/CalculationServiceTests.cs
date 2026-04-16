@@ -6,7 +6,7 @@ namespace WebApplication1.Tests;
 
 public sealed class CalculationServiceTests
 {
-    private readonly CalculationService _service = new();
+    private readonly CalculationService _service = new(new StubTableLookupService());
 
     [Fact]
     public void Calculate_ReturnsExpectedDerivedValues()
@@ -28,6 +28,8 @@ public sealed class CalculationServiceTests
         Assert.Equal(560m, result.AverageDiameterMm);
         Assert.Equal(29.01m, result.RadialReductionPercent);
         Assert.True(result.EstimatedVolumeMm3 > 0m);
+        Assert.Equal(42.5m, result.Allowance);
+        Assert.Equal(1.5m, result.LimitDeviation);
         Assert.Equal("Параметры находятся в базовом диапазоне расчета.", result.Recommendation);
         Assert.Equal(160m, result.Drawing.Center);
         Assert.True(result.Drawing.OuterRadius > result.Drawing.InnerRadius);
@@ -46,5 +48,22 @@ public sealed class CalculationServiceTests
             Q = 1m,
             HeatTreatmentAllowanceMm = 0m
         }));
+    }
+
+    private sealed class StubTableLookupService : ITableLookupService
+    {
+        public TableLookupResult GetValues(decimal h, decimal d)
+        {
+            if (h == 120m && d == 650m)
+            {
+                return new TableLookupResult
+                {
+                    Allowance = 42.5m,
+                    LimitDeviation = 1.5m
+                };
+            }
+
+            return new TableLookupResult();
+        }
     }
 }

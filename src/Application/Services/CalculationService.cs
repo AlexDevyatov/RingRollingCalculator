@@ -4,10 +4,18 @@ namespace WebApplication1.Application.Services;
 
 public sealed class CalculationService : ICalculationService
 {
+    private readonly ITableLookupService _tableLookupService;
+
+    public CalculationService(ITableLookupService tableLookupService)
+    {
+        _tableLookupService = tableLookupService;
+    }
+
     public RingCalculationResult Calculate(RingCalculationRequest request)
     {
         Validate(request);
         var derivedZ = request.X - 1m;
+        var tableValues = _tableLookupService.GetValues(request.H, request.D);
         var h1 = (request.H * request.X) + (request.Y * derivedZ) + request.HeatTreatmentAllowanceMm;
         var h2 = (request.H * request.X) + (request.Y * derivedZ) + request.Q + request.HeatTreatmentAllowanceMm;
 
@@ -32,6 +40,8 @@ public sealed class CalculationService : ICalculationService
             AverageDiameterMm = decimal.Round(averageDiameter, 2),
             RadialReductionPercent = decimal.Round(radialReductionPercent, 2),
             EstimatedVolumeMm3 = decimal.Round((decimal)estimatedVolume, 2),
+            Allowance = tableValues.Allowance,
+            LimitDeviation = tableValues.LimitDeviation,
             Recommendation = BuildRecommendation(request),
             Drawing = BuildDrawing(adjustedOuterDiameter, adjustedInnerDiameter)
         };

@@ -14,6 +14,10 @@ public sealed class CalculationResultDto
 
     public decimal EstimatedVolumeMm3 { get; init; }
 
+    public decimal Allowance { get; init; }
+
+    public decimal LimitDeviation { get; init; }
+
     public string Recommendation { get; init; } = string.Empty;
 
     public DrawingDto Drawing { get; init; } = new();

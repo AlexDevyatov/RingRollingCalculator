@@ -42,6 +42,8 @@ public sealed class CalculationController : ControllerBase
                 AverageDiameterMm = result.AverageDiameterMm,
                 RadialReductionPercent = result.RadialReductionPercent,
                 EstimatedVolumeMm3 = result.EstimatedVolumeMm3,
+                Allowance = result.Allowance,
+                LimitDeviation = result.LimitDeviation,
                 Recommendation = result.Recommendation,
                 Drawing = new DrawingDto
                 {

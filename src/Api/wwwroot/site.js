@@ -10,7 +10,9 @@ const resultFields = {
   finalInnerDiameter: document.getElementById("finalInnerDiameter"),
   averageDiameter: document.getElementById("averageDiameter"),
   radialReduction: document.getElementById("radialReduction"),
-  estimatedVolume: document.getElementById("estimatedVolume")
+  estimatedVolume: document.getElementById("estimatedVolume"),
+  allowance: document.getElementById("allowance"),
+  limitDeviation: document.getElementById("limitDeviation")
 };
 
 const ringPreview = {
@@ -66,6 +68,8 @@ function renderResult(result) {
   resultFields.averageDiameter.textContent = `${result.averageDiameterMm.toFixed(2)} мм`;
   resultFields.radialReduction.textContent = `${result.radialReductionPercent.toFixed(2)} %`;
   resultFields.estimatedVolume.textContent = `${result.estimatedVolumeMm3.toFixed(2)} мм3`;
+  resultFields.allowance.textContent = result.allowance.toFixed(2);
+  resultFields.limitDeviation.textContent = result.limitDeviation.toFixed(2);
   recommendationElement.textContent = result.recommendation;
 
   ringPreview.svg.setAttribute("viewBox", `0 0 ${result.drawing.viewBoxSize} ${result.drawing.viewBoxSize}`);

@@ -1,8 +1,11 @@
+using WebApplication1.Api;
 using WebApplication1.Application.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddSingleton(ParameterTableLoader.Load(builder.Environment.ContentRootPath));
+builder.Services.AddSingleton<ITableLookupService, JsonTableLookupService>();
 builder.Services.AddSingleton<ICalculationService, CalculationService>();
 
 var app = builder.Build();
