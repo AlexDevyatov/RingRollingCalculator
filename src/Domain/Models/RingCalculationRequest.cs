@@ -12,8 +12,6 @@ public sealed class RingCalculationRequest
 
     public decimal Y { get; init; }
 
-    public decimal Z { get; init; }
-
     public decimal Q { get; init; }
 
     public decimal HeatTreatmentAllowanceMm { get; init; }

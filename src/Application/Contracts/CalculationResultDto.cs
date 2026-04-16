@@ -2,6 +2,10 @@ namespace WebApplication1.Application.Contracts;
 
 public sealed class CalculationResultDto
 {
+    public decimal H1 { get; init; }
+
+    public decimal H2 { get; init; }
+
     public decimal FinalInnerDiameterMm { get; init; }
 
     public decimal AverageDiameterMm { get; init; }

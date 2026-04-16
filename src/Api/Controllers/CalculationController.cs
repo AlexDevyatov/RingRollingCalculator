@@ -30,13 +30,14 @@ public sealed class CalculationController : ControllerBase
                 H = input.H,
                 X = input.X,
                 Y = input.Y,
-                Z = input.Z,
                 Q = input.Q,
                 HeatTreatmentAllowanceMm = input.HeatTreatmentAllowanceMm
             });
 
             return Ok(new CalculationResultDto
             {
+                H1 = result.H1,
+                H2 = result.H2,
                 FinalInnerDiameterMm = result.FinalInnerDiameterMm,
                 AverageDiameterMm = result.AverageDiameterMm,
                 RadialReductionPercent = result.RadialReductionPercent,

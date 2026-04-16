@@ -8,6 +8,8 @@ public sealed class CalculationService : ICalculationService
     {
         Validate(request);
         var derivedZ = request.X - 1m;
+        var h1 = (request.H * request.X) + (request.Y * derivedZ) + request.HeatTreatmentAllowanceMm;
+        var h2 = (request.H * request.X) + (request.Y * derivedZ) + request.Q + request.HeatTreatmentAllowanceMm;
 
         var adjustedOuterDiameter = request.D + request.HeatTreatmentAllowanceMm;
         var adjustedInnerDiameter = request.d + request.HeatTreatmentAllowanceMm;
@@ -24,6 +26,8 @@ public sealed class CalculationService : ICalculationService
 
         return new RingCalculationResult
         {
+            H1 = decimal.Round(h1, 2),
+            H2 = decimal.Round(h2, 2),
             FinalInnerDiameterMm = decimal.Round(adjustedInnerDiameter, 2),
             AverageDiameterMm = decimal.Round(averageDiameter, 2),
             RadialReductionPercent = decimal.Round(radialReductionPercent, 2),

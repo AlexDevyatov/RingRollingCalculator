@@ -2,9 +2,11 @@ const form = document.getElementById("calculation-form");
 const statusElement = document.getElementById("status");
 const recommendationElement = document.getElementById("recommendation");
 const xInput = form.elements.namedItem("x");
-const zInput = form.elements.namedItem("z");
+const zOutput = document.getElementById("derived-z");
 
 const resultFields = {
+  h1: document.getElementById("h1"),
+  h2: document.getElementById("h2"),
   finalInnerDiameter: document.getElementById("finalInnerDiameter"),
   averageDiameter: document.getElementById("averageDiameter"),
   radialReduction: document.getElementById("radialReduction"),
@@ -33,8 +35,6 @@ form.addEventListener("submit", async (event) => {
     payload[key] = Number(value);
   }
 
-  payload.z = Number(zInput.value);
-
   try {
     const response = await fetch("/api/calculate", {
       method: "POST",
@@ -60,6 +60,8 @@ form.addEventListener("submit", async (event) => {
 });
 
 function renderResult(result) {
+  resultFields.h1.textContent = `${result.h1.toFixed(2)} мм`;
+  resultFields.h2.textContent = `${result.h2.toFixed(2)} мм`;
   resultFields.finalInnerDiameter.textContent = `${result.finalInnerDiameterMm.toFixed(2)} мм`;
   resultFields.averageDiameter.textContent = `${result.averageDiameterMm.toFixed(2)} мм`;
   resultFields.radialReduction.textContent = `${result.radialReductionPercent.toFixed(2)} %`;
@@ -79,5 +81,6 @@ function syncDerivedFields() {
   const xValue = Number(xInput.value);
   const zValue = Number.isFinite(xValue) ? Math.max(xValue - 1, 0) : 0;
 
-  zInput.value = zValue.toString();
+  zOutput.value = zValue.toString();
+  zOutput.textContent = zValue.toString();
 }

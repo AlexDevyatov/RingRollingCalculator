@@ -18,11 +18,12 @@ public sealed class CalculationServiceTests
             H = 120m,
             X = 8m,
             Y = 6m,
-            Z = 0m,
             Q = 1.05m,
             HeatTreatmentAllowanceMm = 5m
         });
 
+        Assert.Equal(1007m, result.H1);
+        Assert.Equal(1008.05m, result.H2);
         Assert.Equal(465m, result.FinalInnerDiameterMm);
         Assert.Equal(560m, result.AverageDiameterMm);
         Assert.Equal(29.01m, result.RadialReductionPercent);
@@ -42,7 +43,6 @@ public sealed class CalculationServiceTests
             H = 100m,
             X = 5m,
             Y = 5m,
-            Z = 0m,
             Q = 1m,
             HeatTreatmentAllowanceMm = 0m
         }));
