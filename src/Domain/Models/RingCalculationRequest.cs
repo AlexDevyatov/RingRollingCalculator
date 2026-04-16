@@ -2,17 +2,17 @@ namespace WebApplication1.Domain.Models;
 
 public sealed class RingCalculationRequest
 {
-    public decimal D { get; init; }
+    public int D { get; init; }
 
-    public decimal d { get; init; }
+    public int d { get; init; }
 
-    public decimal H { get; init; }
+    public int H { get; init; }
 
-    public decimal X { get; init; }
+    public int X { get; init; }
 
-    public decimal Y { get; init; }
+    public int Y { get; init; }
 
-    public decimal Q { get; init; }
+    public int Q { get; init; }
 
-    public decimal HeatTreatmentAllowanceMm { get; init; }
+    public int HeatTreatmentAllowanceMm { get; init; }
 }

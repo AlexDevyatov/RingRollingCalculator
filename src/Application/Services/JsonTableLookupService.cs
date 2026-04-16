@@ -13,7 +13,7 @@ public sealed class JsonTableLookupService : ITableLookupService
         ValidateTable(_limitDeviations, "предельных отклонений");
     }
 
-    public TableLookupResult GetValues(decimal h, decimal d)
+    public TableLookupResult GetValues(int h, int d)
     {
         return new TableLookupResult
         {
@@ -22,7 +22,7 @@ public sealed class JsonTableLookupService : ITableLookupService
         };
     }
 
-    private static decimal GetValue(ParameterTableDefinition table, decimal h, decimal d, string tableName)
+    private static int GetValue(ParameterTableDefinition table, int h, int d, string tableName)
     {
         var row = table.Rows.FirstOrDefault(candidate => candidate.H.Contains(h));
         if (row is null)

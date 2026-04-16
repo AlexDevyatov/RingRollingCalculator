@@ -14,36 +14,56 @@ public sealed class CalculationService : ICalculationService
     public RingCalculationResult Calculate(RingCalculationRequest request)
     {
         Validate(request);
-        var derivedZ = request.X - 1m;
-        var tableValues = _tableLookupService.GetValues(request.H, request.D);
-        var h1 = (request.H * request.X) + (request.Y * derivedZ) + request.HeatTreatmentAllowanceMm;
-        var h2 = (request.H * request.X) + (request.Y * derivedZ) + request.Q + request.HeatTreatmentAllowanceMm;
+        var derivedZ = request.X - 1;
+        var h1 = request.H * request.X + request.Y * derivedZ + request.HeatTreatmentAllowanceMm;
+        var h2 = request.H * request.X + request.Y * derivedZ + request.Q + request.HeatTreatmentAllowanceMm;
 
-        var adjustedOuterDiameter = request.D + request.HeatTreatmentAllowanceMm;
-        var adjustedInnerDiameter = request.d + request.HeatTreatmentAllowanceMm;
-        var averageDiameter = (adjustedOuterDiameter + adjustedInnerDiameter) / 2m;
-        var radialReductionPercent = adjustedOuterDiameter == 0
-            ? 0
-            : ((adjustedOuterDiameter - adjustedInnerDiameter) / adjustedOuterDiameter) * 100m;
-        var processFactor = 1m + ((request.X + request.Y + derivedZ) / 100m);
-        var estimatedVolume = Math.PI * (double)request.H *
-                              (((double)adjustedOuterDiameter / 2d * (double)adjustedOuterDiameter / 2d) -
-                               ((double)adjustedInnerDiameter / 2d * (double)adjustedInnerDiameter / 2d)) *
-                              (double)processFactor *
-                              (double)request.Q;
+        var tableValues1 = _tableLookupService.GetValues(h1, request.D);
+        var tableValues2 = _tableLookupService.GetValues(h2, request.D);
+
+        var workpieceHBase = h1 + tableValues1.Allowance;
+        var workpieceHWithSampleBase = h2 + tableValues2.Allowance;
+        var partOuterDiameter = request.D + request.HeatTreatmentAllowanceMm;
+        var workpieceOuterDiameterBase = request.D + tableValues1.Allowance + request.HeatTreatmentAllowanceMm;
+        var workpieceOuterDiameterWithSampleBase = request.D + tableValues2.Allowance + request.HeatTreatmentAllowanceMm;
+        var partInnerDiameter = request.d - request.HeatTreatmentAllowanceMm;
+        var workpieceInnerDiameterBase = partInnerDiameter - tableValues1.Allowance;
+        var workpieceInnerDiameterWithSampleBase = partInnerDiameter - tableValues2.Allowance;
+
+        if (partInnerDiameter <= 0)
+        {
+            throw new ArgumentException(
+                "Внутренний диаметр детали после учета напуска на ПО должен оставаться положительным.");
+        }
+
+        if (workpieceInnerDiameterBase <= 0)
+        {
+            throw new ArgumentException(
+                "Внутренний диаметр заготовки после учета припуска должен оставаться положительным.");
+        }
 
         return new RingCalculationResult
         {
-            H1 = decimal.Round(h1, 2),
-            H2 = decimal.Round(h2, 2),
-            FinalInnerDiameterMm = decimal.Round(adjustedInnerDiameter, 2),
-            AverageDiameterMm = decimal.Round(averageDiameter, 2),
-            RadialReductionPercent = decimal.Round(radialReductionPercent, 2),
-            EstimatedVolumeMm3 = decimal.Round((decimal)estimatedVolume, 2),
-            Allowance = tableValues.Allowance,
-            LimitDeviation = tableValues.LimitDeviation,
+            H1 = h1,
+            H2 = h2,
+            Allowance = tableValues1.Allowance,
+            LimitDeviation = tableValues1.LimitDeviation,
+            WorkpieceHBase = workpieceHBase,
+            WorkpieceHDelta = tableValues1.LimitDeviation,
+            WorkpieceHWithSampleBase = workpieceHWithSampleBase,
+            WorkpieceHWithSampleDelta = tableValues2.LimitDeviation,
+            PartOuterDiameter = partOuterDiameter,
+            WorkpieceOuterDiameterBase = workpieceOuterDiameterBase,
+            WorkpieceOuterDiameterDelta = tableValues1.LimitDeviation,
+            WorkpieceOuterDiameterWithSampleBase = workpieceOuterDiameterWithSampleBase,
+            WorkpieceOuterDiameterWithSampleDelta = tableValues2.LimitDeviation,
+            PartInnerDiameter = partInnerDiameter,
+            WorkpieceInnerDiameterBase = workpieceInnerDiameterBase,
+            WorkpieceInnerDiameterDelta = tableValues1.LimitDeviation * 3,
+            WorkpieceInnerDiameterWithSampleBase = workpieceInnerDiameterWithSampleBase,
+            WorkpieceInnerDiameterWithSampleDelta = tableValues2.LimitDeviation * 3,
             Recommendation = BuildRecommendation(request),
-            Drawing = BuildDrawing(adjustedOuterDiameter, adjustedInnerDiameter)
+            Drawing = BuildDrawing(partOuterDiameter, partInnerDiameter)
         };
     }
 
@@ -60,7 +80,7 @@ public sealed class CalculationService : ICalculationService
             throw new ArgumentException("Все входные значения должны быть положительными.");
         }
 
-        if (request.X - 1m < 0)
+        if (request.X - 1 < 0)
         {
             throw new ArgumentException("Параметр x должен быть не меньше 1.");
         }
@@ -78,12 +98,12 @@ public sealed class CalculationService : ICalculationService
 
     private static string BuildRecommendation(RingCalculationRequest request)
     {
-        if (request.HeatTreatmentAllowanceMm > 10m)
+        if (request.HeatTreatmentAllowanceMm > 10)
         {
             return "Проверьте, что увеличенный напуск на ТО соответствует технологическому маршруту.";
         }
 
-        if (request.Q > 1.15m)
+        if (request.Q > 1)
         {
             return "Используйте более консервативную подачу, так как параметр Q повышен.";
         }
@@ -91,21 +111,21 @@ public sealed class CalculationService : ICalculationService
         return "Параметры находятся в базовом диапазоне расчета.";
     }
 
-    private static RingDrawing BuildDrawing(decimal outerDiameterMm, decimal innerDiameterMm)
+    private static RingDrawing BuildDrawing(int outerDiameterMm, int innerDiameterMm)
     {
-        const decimal viewBoxSize = 320m;
-        const decimal padding = 24m;
-        var scale = (viewBoxSize - (2m * padding)) / outerDiameterMm;
+        const int viewBoxSize = 320;
+        const int padding = 24;
+        var scale = (double)(viewBoxSize - (2 * padding)) / outerDiameterMm;
         var center = viewBoxSize / 2m;
 
         return new RingDrawing
         {
-            OuterDiameterMm = decimal.Round(outerDiameterMm, 2),
-            InnerDiameterMm = decimal.Round(innerDiameterMm, 2),
+            OuterDiameterMm = outerDiameterMm,
+            InnerDiameterMm = innerDiameterMm,
             ViewBoxSize = viewBoxSize,
-            Center = center,
-            OuterRadius = decimal.Round((outerDiameterMm * scale) / 2m, 2),
-            InnerRadius = decimal.Round((innerDiameterMm * scale) / 2m, 2)
+            Center = (int)center,
+            OuterRadius = (int)Math.Round((outerDiameterMm * scale) / 2d, MidpointRounding.AwayFromZero),
+            InnerRadius = (int)Math.Round((innerDiameterMm * scale) / 2d, MidpointRounding.AwayFromZero)
         };
     }
 }

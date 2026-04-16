@@ -16,15 +16,15 @@
       <form id="calculation-form" class="form">
         <label>
           D
-          <input type="number" name="D" min="0.1" step="0.1" value="650" required>
+          <input type="number" name="outerDiameter" min="1" step="1" value="650" required>
         </label>
         <label>
           d
-          <input type="number" name="d" min="0.1" step="0.1" value="460" required>
+          <input type="number" name="innerDiameter" min="1" step="1" value="460" required>
         </label>
         <label>
           H
-          <input type="number" name="H" min="0.1" step="0.1" value="120" required>
+          <input type="number" name="height" min="1" step="1" value="120" required>
         </label>
         <label>
           x (количество деталей в поковке)
@@ -32,7 +32,7 @@
         </label>
         <label>
           y (длина реза)
-          <input type="number" name="y" min="0.1" step="0.1" value="6" required>
+          <input type="number" name="y" min="1" step="1" value="6" required>
         </label>
         <div class="derived-field">
           <span>z (количество резов = x-1)</span>
@@ -40,11 +40,11 @@
         </div>
         <label>
           Q (напуск на пробу)
-          <input type="number" name="Q" min="0.1" step="0.01" value="1.05" required>
+          <input type="number" name="q" min="1" step="1" value="1" required>
         </label>
         <label>
           Напуск на ТО
-          <input type="number" name="heatTreatmentAllowanceMm" min="0" step="0.1" value="5" required>
+          <input type="number" name="heatTreatmentAllowanceMm" min="0" step="1" value="5" required>
         </label>
         <button type="submit">Рассчитать</button>
       </form>
@@ -69,28 +69,36 @@
           <dd id="h2">-</dd>
         </div>
         <div>
-          <dt>Конечный внутренний диаметр</dt>
-          <dd id="finalInnerDiameter">-</dd>
+          <dt>H заготовки</dt>
+          <dd id="workpieceH">-</dd>
         </div>
         <div>
-          <dt>Средний диаметр</dt>
-          <dd id="averageDiameter">-</dd>
+          <dt>H заготовки с пробой</dt>
+          <dd id="workpieceHWithSample">-</dd>
         </div>
         <div>
-          <dt>Радиальное обжатие</dt>
-          <dd id="radialReduction">-</dd>
+          <dt>D детали</dt>
+          <dd id="partOuterDiameter">-</dd>
         </div>
         <div>
-          <dt>Расчетный объем</dt>
-          <dd id="estimatedVolume">-</dd>
+          <dt>D заготовки</dt>
+          <dd id="workpieceOuterDiameter">-</dd>
         </div>
         <div>
-          <dt>Припуск</dt>
-          <dd id="allowance">-</dd>
+          <dt>D заготовки с пробой</dt>
+          <dd id="workpieceOuterDiameterWithSample">-</dd>
         </div>
         <div>
-          <dt>Предельное отклонение</dt>
-          <dd id="limitDeviation">-</dd>
+          <dt>d детали</dt>
+          <dd id="partInnerDiameter">-</dd>
+        </div>
+        <div>
+          <dt>d заготовки</dt>
+          <dd id="workpieceInnerDiameter">-</dd>
+        </div>
+        <div>
+          <dt>d заготовки с пробой</dt>
+          <dd id="workpieceInnerDiameterWithSample">-</dd>
         </div>
       </dl>
 

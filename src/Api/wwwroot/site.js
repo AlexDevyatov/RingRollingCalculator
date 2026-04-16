@@ -7,12 +7,14 @@ const zOutput = document.getElementById("derived-z");
 const resultFields = {
   h1: document.getElementById("h1"),
   h2: document.getElementById("h2"),
-  finalInnerDiameter: document.getElementById("finalInnerDiameter"),
-  averageDiameter: document.getElementById("averageDiameter"),
-  radialReduction: document.getElementById("radialReduction"),
-  estimatedVolume: document.getElementById("estimatedVolume"),
-  allowance: document.getElementById("allowance"),
-  limitDeviation: document.getElementById("limitDeviation")
+  workpieceH: document.getElementById("workpieceH"),
+  workpieceHWithSample: document.getElementById("workpieceHWithSample"),
+  partOuterDiameter: document.getElementById("partOuterDiameter"),
+  workpieceOuterDiameter: document.getElementById("workpieceOuterDiameter"),
+  workpieceOuterDiameterWithSample: document.getElementById("workpieceOuterDiameterWithSample"),
+  partInnerDiameter: document.getElementById("partInnerDiameter"),
+  workpieceInnerDiameter: document.getElementById("workpieceInnerDiameter"),
+  workpieceInnerDiameterWithSample: document.getElementById("workpieceInnerDiameterWithSample")
 };
 
 const ringPreview = {
@@ -62,14 +64,16 @@ form.addEventListener("submit", async (event) => {
 });
 
 function renderResult(result) {
-  resultFields.h1.textContent = `${result.h1.toFixed(2)} мм`;
-  resultFields.h2.textContent = `${result.h2.toFixed(2)} мм`;
-  resultFields.finalInnerDiameter.textContent = `${result.finalInnerDiameterMm.toFixed(2)} мм`;
-  resultFields.averageDiameter.textContent = `${result.averageDiameterMm.toFixed(2)} мм`;
-  resultFields.radialReduction.textContent = `${result.radialReductionPercent.toFixed(2)} %`;
-  resultFields.estimatedVolume.textContent = `${result.estimatedVolumeMm3.toFixed(2)} мм3`;
-  resultFields.allowance.textContent = result.allowance.toFixed(2);
-  resultFields.limitDeviation.textContent = result.limitDeviation.toFixed(2);
+  resultFields.h1.textContent = `${result.h1} мм`;
+  resultFields.h2.textContent = `${result.h2} мм`;
+  resultFields.workpieceH.textContent = formatRange(result.workpieceHBase, result.workpieceHDelta);
+  resultFields.workpieceHWithSample.textContent = formatRange(result.workpieceHWithSampleBase, result.workpieceHWithSampleDelta);
+  resultFields.partOuterDiameter.textContent = `${result.partOuterDiameter} мм`;
+  resultFields.workpieceOuterDiameter.textContent = formatRange(result.workpieceOuterDiameterBase, result.workpieceOuterDiameterDelta);
+  resultFields.workpieceOuterDiameterWithSample.textContent = formatRange(result.workpieceOuterDiameterWithSampleBase, result.workpieceOuterDiameterWithSampleDelta);
+  resultFields.partInnerDiameter.textContent = `${result.partInnerDiameter} мм`;
+  resultFields.workpieceInnerDiameter.textContent = formatRange(result.workpieceInnerDiameterBase, result.workpieceInnerDiameterDelta);
+  resultFields.workpieceInnerDiameterWithSample.textContent = formatRange(result.workpieceInnerDiameterWithSampleBase, result.workpieceInnerDiameterWithSampleDelta);
   recommendationElement.textContent = result.recommendation;
 
   ringPreview.svg.setAttribute("viewBox", `0 0 ${result.drawing.viewBoxSize} ${result.drawing.viewBoxSize}`);
@@ -87,4 +91,8 @@ function syncDerivedFields() {
 
   zOutput.value = zValue.toString();
   zOutput.textContent = zValue.toString();
+}
+
+function formatRange(baseValue, deltaValue) {
+  return `${baseValue} ± ${deltaValue} мм`;
 }

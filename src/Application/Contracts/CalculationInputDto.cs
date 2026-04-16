@@ -1,18 +1,27 @@
+using System.Text.Json.Serialization;
+
 namespace WebApplication1.Application.Contracts;
 
 public sealed class CalculationInputDto
 {
-    public decimal D { get; init; }
+    [JsonPropertyName("outerDiameter")]
+    public int D { get; init; }
 
-    public decimal d { get; init; }
+    [JsonPropertyName("innerDiameter")]
+    public int d { get; init; }
 
-    public decimal H { get; init; }
+    [JsonPropertyName("height")]
+    public int H { get; init; }
 
-    public decimal X { get; init; }
+    [JsonPropertyName("x")]
+    public int X { get; init; }
 
-    public decimal Y { get; init; }
+    [JsonPropertyName("y")]
+    public int Y { get; init; }
 
-    public decimal Q { get; init; }
+    [JsonPropertyName("q")]
+    public int Q { get; init; }
 
-    public decimal HeatTreatmentAllowanceMm { get; init; }
+    [JsonPropertyName("heatTreatmentAllowanceMm")]
+    public int HeatTreatmentAllowanceMm { get; init; }
 }

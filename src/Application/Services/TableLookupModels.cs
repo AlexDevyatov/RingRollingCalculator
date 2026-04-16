@@ -23,21 +23,21 @@ public sealed class ParameterTableCellDefinition
 {
     public ParameterRangeDefinition D { get; init; } = new();
 
-    public decimal Value { get; init; }
+    public int Value { get; init; }
 }
 
 public sealed class ParameterRangeDefinition
 {
-    public decimal Min { get; init; }
+    public int Min { get; init; }
 
-    public decimal Max { get; init; }
+    public int Max { get; init; }
 
-    public bool Contains(decimal value) => value >= Min && value <= Max;
+    public bool Contains(int value) => value >= Min && value <= Max;
 }
 
 public sealed class TableLookupResult
 {
-    public decimal Allowance { get; init; }
+    public int Allowance { get; init; }
 
-    public decimal LimitDeviation { get; init; }
+    public int LimitDeviation { get; init; }
 }
