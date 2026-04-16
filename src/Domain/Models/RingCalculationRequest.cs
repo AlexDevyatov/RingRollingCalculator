@@ -2,15 +2,19 @@ namespace WebApplication1.Domain.Models;
 
 public sealed class RingCalculationRequest
 {
-    public decimal InitialOuterDiameterMm { get; init; }
+    public decimal D { get; init; }
 
-    public decimal InitialInnerDiameterMm { get; init; }
+    public decimal d { get; init; }
 
-    public decimal FinalOuterDiameterMm { get; init; }
+    public decimal H { get; init; }
 
-    public decimal HeightMm { get; init; }
+    public decimal X { get; init; }
 
-    public decimal WallThicknessMm { get; init; }
+    public decimal Y { get; init; }
 
-    public decimal MaterialCoefficient { get; init; }
+    public decimal Z { get; init; }
+
+    public decimal Q { get; init; }
+
+    public decimal HeatTreatmentAllowanceMm { get; init; }
 }

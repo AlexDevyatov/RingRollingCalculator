@@ -1,6 +1,8 @@
 const form = document.getElementById("calculation-form");
 const statusElement = document.getElementById("status");
 const recommendationElement = document.getElementById("recommendation");
+const xInput = form.elements.namedItem("x");
+const zInput = form.elements.namedItem("z");
 
 const resultFields = {
   finalInnerDiameter: document.getElementById("finalInnerDiameter"),
@@ -15,10 +17,14 @@ const ringPreview = {
   inner: document.getElementById("inner-ring")
 };
 
+syncDerivedFields();
+xInput.addEventListener("input", syncDerivedFields);
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  statusElement.textContent = "Calculating...";
+  statusElement.textContent = "Выполняется расчет...";
+  syncDerivedFields();
 
   const formData = new FormData(form);
   const payload = Object.fromEntries(formData.entries());
@@ -26,6 +32,8 @@ form.addEventListener("submit", async (event) => {
   for (const [key, value] of Object.entries(payload)) {
     payload[key] = Number(value);
   }
+
+  payload.z = Number(zInput.value);
 
   try {
     const response = await fetch("/api/calculate", {
@@ -39,23 +47,23 @@ form.addEventListener("submit", async (event) => {
     const body = await response.json();
 
     if (!response.ok) {
-      const errorMessage = body?.errors?.input?.[0] ?? "Calculation failed.";
+      const errorMessage = body?.errors?.input?.[0] ?? "Не удалось выполнить расчет.";
       throw new Error(errorMessage);
     }
 
     renderResult(body);
-    statusElement.textContent = "Calculation complete.";
+    statusElement.textContent = "Расчет завершен.";
   } catch (error) {
-    statusElement.textContent = "Calculation failed.";
+    statusElement.textContent = "Ошибка расчета.";
     recommendationElement.textContent = error.message;
   }
 });
 
 function renderResult(result) {
-  resultFields.finalInnerDiameter.textContent = `${result.finalInnerDiameterMm.toFixed(2)} mm`;
-  resultFields.averageDiameter.textContent = `${result.averageDiameterMm.toFixed(2)} mm`;
+  resultFields.finalInnerDiameter.textContent = `${result.finalInnerDiameterMm.toFixed(2)} мм`;
+  resultFields.averageDiameter.textContent = `${result.averageDiameterMm.toFixed(2)} мм`;
   resultFields.radialReduction.textContent = `${result.radialReductionPercent.toFixed(2)} %`;
-  resultFields.estimatedVolume.textContent = `${result.estimatedVolumeMm3.toFixed(2)} mm3`;
+  resultFields.estimatedVolume.textContent = `${result.estimatedVolumeMm3.toFixed(2)} мм3`;
   recommendationElement.textContent = result.recommendation;
 
   ringPreview.svg.setAttribute("viewBox", `0 0 ${result.drawing.viewBoxSize} ${result.drawing.viewBoxSize}`);
@@ -65,4 +73,11 @@ function renderResult(result) {
   ringPreview.inner.setAttribute("cx", result.drawing.center);
   ringPreview.inner.setAttribute("cy", result.drawing.center);
   ringPreview.inner.setAttribute("r", result.drawing.innerRadius);
+}
+
+function syncDerivedFields() {
+  const xValue = Number(xInput.value);
+  const zValue = Number.isFinite(xValue) ? Math.max(xValue - 1, 0) : 0;
+
+  zInput.value = zValue.toString();
 }

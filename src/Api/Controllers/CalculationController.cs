@@ -25,12 +25,14 @@ public sealed class CalculationController : ControllerBase
         {
             var result = _calculationService.Calculate(new RingCalculationRequest
             {
-                InitialOuterDiameterMm = input.InitialOuterDiameterMm,
-                InitialInnerDiameterMm = input.InitialInnerDiameterMm,
-                FinalOuterDiameterMm = input.FinalOuterDiameterMm,
-                HeightMm = input.HeightMm,
-                WallThicknessMm = input.WallThicknessMm,
-                MaterialCoefficient = input.MaterialCoefficient
+                D = input.D,
+                d = input.d,
+                H = input.H,
+                X = input.X,
+                Y = input.Y,
+                Z = input.Z,
+                Q = input.Q,
+                HeatTreatmentAllowanceMm = input.HeatTreatmentAllowanceMm
             });
 
             return Ok(new CalculationResultDto

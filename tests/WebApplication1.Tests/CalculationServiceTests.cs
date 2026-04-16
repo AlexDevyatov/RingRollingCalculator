@@ -13,19 +13,21 @@ public sealed class CalculationServiceTests
     {
         var result = _service.Calculate(new RingCalculationRequest
         {
-            InitialOuterDiameterMm = 500m,
-            InitialInnerDiameterMm = 220m,
-            FinalOuterDiameterMm = 650m,
-            HeightMm = 120m,
-            WallThicknessMm = 95m,
-            MaterialCoefficient = 1.05m
+            D = 650m,
+            d = 460m,
+            H = 120m,
+            X = 8m,
+            Y = 6m,
+            Z = 0m,
+            Q = 1.05m,
+            HeatTreatmentAllowanceMm = 5m
         });
 
-        Assert.Equal(460m, result.FinalInnerDiameterMm);
-        Assert.Equal(555m, result.AverageDiameterMm);
-        Assert.Equal(32.14m, result.RadialReductionPercent);
+        Assert.Equal(465m, result.FinalInnerDiameterMm);
+        Assert.Equal(560m, result.AverageDiameterMm);
+        Assert.Equal(29.01m, result.RadialReductionPercent);
         Assert.True(result.EstimatedVolumeMm3 > 0m);
-        Assert.Equal("Parameters are within the baseline rolling window.", result.Recommendation);
+        Assert.Equal("Параметры находятся в базовом диапазоне расчета.", result.Recommendation);
         Assert.Equal(160m, result.Drawing.Center);
         Assert.True(result.Drawing.OuterRadius > result.Drawing.InnerRadius);
     }
@@ -35,12 +37,14 @@ public sealed class CalculationServiceTests
     {
         Assert.Throws<ArgumentException>(() => _service.Calculate(new RingCalculationRequest
         {
-            InitialOuterDiameterMm = 400m,
-            InitialInnerDiameterMm = 220m,
-            FinalOuterDiameterMm = 160m,
-            HeightMm = 100m,
-            WallThicknessMm = 90m,
-            MaterialCoefficient = 1m
+            D = 400m,
+            d = 420m,
+            H = 100m,
+            X = 5m,
+            Y = 5m,
+            Z = 0m,
+            Q = 1m,
+            HeatTreatmentAllowanceMm = 0m
         }));
     }
 }

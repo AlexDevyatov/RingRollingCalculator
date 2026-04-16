@@ -1,82 +1,90 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rolled Ring Forging Calculator</title>
+  <title>Калькулятор раскатки кольца</title>
   <link rel="stylesheet" href="/site.css">
 </head>
 <body>
   <main class="layout">
     <section class="panel">
-      <p class="eyebrow">Rolled Ring Forging</p>
-      <h1>Calculator scaffold</h1>
-      <p class="lede">Enter baseline geometry to calculate a minimal process result and preview the ring in SVG.</p>
+      <p class="eyebrow">Раскатка кольца</p>
+      <h1>Калькулятор</h1>
+      <p class="lede">Введите исходные параметры, чтобы получить расчетный результат и предварительный просмотр кольца в SVG.</p>
 
       <form id="calculation-form" class="form">
         <label>
-          Initial outer diameter, mm
-          <input type="number" name="initialOuterDiameterMm" min="1" step="0.1" value="500" required>
+          D
+          <input type="number" name="D" min="0.1" step="0.1" value="650" required>
         </label>
         <label>
-          Initial inner diameter, mm
-          <input type="number" name="initialInnerDiameterMm" min="1" step="0.1" value="220" required>
+          d
+          <input type="number" name="d" min="0.1" step="0.1" value="460" required>
         </label>
         <label>
-          Final outer diameter, mm
-          <input type="number" name="finalOuterDiameterMm" min="1" step="0.1" value="650" required>
+          H
+          <input type="number" name="H" min="0.1" step="0.1" value="120" required>
         </label>
         <label>
-          Height, mm
-          <input type="number" name="heightMm" min="1" step="0.1" value="120" required>
+          x (количество деталей в поковке)
+          <input type="number" name="x" min="1" step="1" value="8" required>
         </label>
         <label>
-          Wall thickness, mm
-          <input type="number" name="wallThicknessMm" min="1" step="0.1" value="95" required>
+          y (длина реза)
+          <input type="number" name="y" min="0.1" step="0.1" value="6" required>
         </label>
         <label>
-          Material coefficient
-          <input type="number" name="materialCoefficient" min="0.1" step="0.01" value="1.05" required>
+          z (количество резов = x-1)
+          <input type="number" name="z" min="0" step="1" value="7" readonly>
         </label>
-        <button type="submit">Calculate</button>
+        <label>
+          Q (напуск на пробу)
+          <input type="number" name="Q" min="0.1" step="0.01" value="1.05" required>
+        </label>
+        <label>
+          Напуск на ТО
+          <input type="number" name="heatTreatmentAllowanceMm" min="0" step="0.1" value="5" required>
+        </label>
+        <button type="submit">Рассчитать</button>
       </form>
     </section>
 
     <section class="panel panel-results">
       <div class="result-header">
         <div>
-          <p class="eyebrow">Result</p>
-          <h2>Output parameters</h2>
+          <p class="eyebrow">Результат</p>
+          <h2>Расчетные параметры</h2>
         </div>
-        <p id="status" class="status">Ready for calculation.</p>
+        <p id="status" class="status">Готово к расчету.</p>
       </div>
 
       <dl id="result-grid" class="result-grid">
         <div>
-          <dt>Final inner diameter</dt>
+          <dt>Конечный внутренний диаметр</dt>
           <dd id="finalInnerDiameter">-</dd>
         </div>
         <div>
-          <dt>Average diameter</dt>
+          <dt>Средний диаметр</dt>
           <dd id="averageDiameter">-</dd>
         </div>
         <div>
-          <dt>Radial reduction</dt>
+          <dt>Радиальное обжатие</dt>
           <dd id="radialReduction">-</dd>
         </div>
         <div>
-          <dt>Estimated volume</dt>
+          <dt>Расчетный объем</dt>
           <dd id="estimatedVolume">-</dd>
         </div>
       </dl>
 
-      <p id="recommendation" class="recommendation">No calculation performed yet.</p>
+      <p id="recommendation" class="recommendation">Расчет еще не выполнен.</p>
 
-      <svg id="ring-preview" class="preview" viewBox="0 0 320 320" role="img" aria-label="Ring drawing preview">
+      <svg id="ring-preview" class="preview" viewBox="0 0 320 320" role="img" aria-label="Предпросмотр чертежа кольца">
         <rect width="320" height="320" rx="24" class="preview-bg"></rect>
         <circle id="outer-ring" cx="160" cy="160" r="110" class="outer-ring"></circle>
         <circle id="inner-ring" cx="160" cy="160" r="62" class="inner-ring"></circle>
-        <text x="160" y="302" text-anchor="middle" class="preview-caption">SVG placeholder</text>
+        <text x="160" y="302" text-anchor="middle" class="preview-caption">SVG-предпросмотр</text>
       </svg>
     </section>
   </main>

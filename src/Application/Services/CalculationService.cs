@@ -7,65 +7,74 @@ public sealed class CalculationService : ICalculationService
     public RingCalculationResult Calculate(RingCalculationRequest request)
     {
         Validate(request);
+        var derivedZ = request.X - 1m;
 
-        var finalInnerDiameter = request.FinalOuterDiameterMm - (2m * request.WallThicknessMm);
-        var averageDiameter = (request.FinalOuterDiameterMm + finalInnerDiameter) / 2m;
-        var initialWallThickness = (request.InitialOuterDiameterMm - request.InitialInnerDiameterMm) / 2m;
-        var radialReductionPercent = initialWallThickness == 0
+        var adjustedOuterDiameter = request.D + request.HeatTreatmentAllowanceMm;
+        var adjustedInnerDiameter = request.d + request.HeatTreatmentAllowanceMm;
+        var averageDiameter = (adjustedOuterDiameter + adjustedInnerDiameter) / 2m;
+        var radialReductionPercent = adjustedOuterDiameter == 0
             ? 0
-            : ((initialWallThickness - request.WallThicknessMm) / initialWallThickness) * 100m;
-        var estimatedVolume = Math.PI * (double)request.HeightMm *
-                              (((double)request.FinalOuterDiameterMm / 2d * (double)request.FinalOuterDiameterMm / 2d) -
-                               ((double)finalInnerDiameter / 2d * (double)finalInnerDiameter / 2d)) *
-                              (double)request.MaterialCoefficient;
+            : ((adjustedOuterDiameter - adjustedInnerDiameter) / adjustedOuterDiameter) * 100m;
+        var processFactor = 1m + ((request.X + request.Y + derivedZ) / 100m);
+        var estimatedVolume = Math.PI * (double)request.H *
+                              (((double)adjustedOuterDiameter / 2d * (double)adjustedOuterDiameter / 2d) -
+                               ((double)adjustedInnerDiameter / 2d * (double)adjustedInnerDiameter / 2d)) *
+                              (double)processFactor *
+                              (double)request.Q;
 
         return new RingCalculationResult
         {
-            FinalInnerDiameterMm = decimal.Round(finalInnerDiameter, 2),
+            FinalInnerDiameterMm = decimal.Round(adjustedInnerDiameter, 2),
             AverageDiameterMm = decimal.Round(averageDiameter, 2),
             RadialReductionPercent = decimal.Round(radialReductionPercent, 2),
             EstimatedVolumeMm3 = decimal.Round((decimal)estimatedVolume, 2),
-            Recommendation = BuildRecommendation(radialReductionPercent, request.MaterialCoefficient),
-            Drawing = BuildDrawing(request.FinalOuterDiameterMm, finalInnerDiameter)
+            Recommendation = BuildRecommendation(request),
+            Drawing = BuildDrawing(adjustedOuterDiameter, adjustedInnerDiameter)
         };
     }
 
     private static void Validate(RingCalculationRequest request)
     {
-        if (request.InitialOuterDiameterMm <= 0 ||
-            request.InitialInnerDiameterMm < 0 ||
-            request.FinalOuterDiameterMm <= 0 ||
-            request.HeightMm <= 0 ||
-            request.WallThicknessMm <= 0 ||
-            request.MaterialCoefficient <= 0)
+        if (request.D <= 0 ||
+            request.d <= 0 ||
+            request.H <= 0 ||
+            request.X < 1 ||
+            request.Y <= 0 ||
+            request.Q <= 0 ||
+            request.HeatTreatmentAllowanceMm < 0)
         {
-            throw new ArgumentException("All input values must be positive.");
+            throw new ArgumentException("Все входные значения должны быть положительными.");
         }
 
-        if (request.InitialOuterDiameterMm <= request.InitialInnerDiameterMm)
+        if (request.X - 1m < 0)
         {
-            throw new ArgumentException("Initial outer diameter must exceed initial inner diameter.");
+            throw new ArgumentException("Параметр x должен быть не меньше 1.");
         }
 
-        if (request.FinalOuterDiameterMm <= 2m * request.WallThicknessMm)
+        if (request.D <= request.d)
         {
-            throw new ArgumentException("Final outer diameter must exceed twice the wall thickness.");
+            throw new ArgumentException("Параметр D должен быть больше параметра d.");
+        }
+
+        if (request.d + request.HeatTreatmentAllowanceMm >= request.D + request.HeatTreatmentAllowanceMm)
+        {
+            throw new ArgumentException("Внутренний диаметр с учетом напуска должен оставаться меньше наружного.");
         }
     }
 
-    private static string BuildRecommendation(decimal radialReductionPercent, decimal materialCoefficient)
+    private static string BuildRecommendation(RingCalculationRequest request)
     {
-        if (radialReductionPercent < 15m)
+        if (request.HeatTreatmentAllowanceMm > 10m)
         {
-            return "Increase reduction to improve ring densification.";
+            return "Проверьте, что увеличенный напуск на ТО соответствует технологическому маршруту.";
         }
 
-        if (materialCoefficient > 1.15m)
+        if (request.Q > 1.15m)
         {
-            return "Use a conservative feed rate because the material coefficient is elevated.";
+            return "Используйте более консервативную подачу, так как параметр Q повышен.";
         }
 
-        return "Parameters are within the baseline rolling window.";
+        return "Параметры находятся в базовом диапазоне расчета.";
     }
 
     private static RingDrawing BuildDrawing(decimal outerDiameterMm, decimal innerDiameterMm)
