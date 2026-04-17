@@ -169,11 +169,13 @@ public sealed class CalculationService : ICalculationService
         };
     }
 
-    private static double CalculateCylinderMass(int diameterMm, int heightMm)
+    private static decimal CalculateCylinderMass(int diameterMm, int heightMm)
     {
-        var radiusMm = diameterMm / 2d;
-        var volume = Math.PI * radiusMm * radiusMm * heightMm;
+        const decimal pi = 3.1415926535897932384626433833m;
 
-        return volume * 0.78d / 100000000d;
+        var radiusMm = diameterMm / 2m;
+        var volume = pi * radiusMm * radiusMm * heightMm;
+
+        return volume * 0.78m / 100000000m;
     }
 }
