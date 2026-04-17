@@ -13,6 +13,8 @@ public sealed class CalculationController : ControllerBase
 
     public CalculationController(ICalculationService calculationService)
     {
+        ArgumentNullException.ThrowIfNull(calculationService);
+
         _calculationService = calculationService;
     }
 
@@ -23,48 +25,9 @@ public sealed class CalculationController : ControllerBase
     {
         try
         {
-            var result = _calculationService.Calculate(new RingCalculationRequest
-            {
-                D = input.D,
-                d = input.d,
-                H = input.H,
-                X = input.X,
-                Y = input.Y,
-                Q = input.Q,
-                HeatTreatmentAllowanceMm = input.HeatTreatmentAllowanceMm
-            });
+            var result = _calculationService.Calculate(ToRequest(input));
 
-            return Ok(new CalculationResultDto
-            {
-                H1 = result.H1,
-                H2 = result.H2,
-                Allowance = result.Allowance,
-                LimitDeviation = result.LimitDeviation,
-                WorkpieceHBase = result.WorkpieceHBase,
-                WorkpieceHDelta = result.WorkpieceHDelta,
-                WorkpieceHWithSampleBase = result.WorkpieceHWithSampleBase,
-                WorkpieceHWithSampleDelta = result.WorkpieceHWithSampleDelta,
-                PartOuterDiameter = result.PartOuterDiameter,
-                WorkpieceOuterDiameterBase = result.WorkpieceOuterDiameterBase,
-                WorkpieceOuterDiameterDelta = result.WorkpieceOuterDiameterDelta,
-                WorkpieceOuterDiameterWithSampleBase = result.WorkpieceOuterDiameterWithSampleBase,
-                WorkpieceOuterDiameterWithSampleDelta = result.WorkpieceOuterDiameterWithSampleDelta,
-                PartInnerDiameter = result.PartInnerDiameter,
-                WorkpieceInnerDiameterBase = result.WorkpieceInnerDiameterBase,
-                WorkpieceInnerDiameterDelta = result.WorkpieceInnerDiameterDelta,
-                WorkpieceInnerDiameterWithSampleBase = result.WorkpieceInnerDiameterWithSampleBase,
-                WorkpieceInnerDiameterWithSampleDelta = result.WorkpieceInnerDiameterWithSampleDelta,
-                Recommendation = result.Recommendation,
-                Drawing = new DrawingDto
-                {
-                    OuterDiameterMm = result.Drawing.OuterDiameterMm,
-                    InnerDiameterMm = result.Drawing.InnerDiameterMm,
-                    ViewBoxSize = result.Drawing.ViewBoxSize,
-                    Center = result.Drawing.Center,
-                    OuterRadius = result.Drawing.OuterRadius,
-                    InnerRadius = result.Drawing.InnerRadius
-                }
-            });
+            return Ok(ToResultDto(result));
         }
         catch (ArgumentException exception)
         {
@@ -73,5 +36,59 @@ public sealed class CalculationController : ControllerBase
                 ["input"] = [exception.Message]
             }));
         }
+    }
+
+    private static RingCalculationRequest ToRequest(CalculationInputDto input)
+    {
+        return new RingCalculationRequest
+        {
+            D = input.D,
+            d = input.d,
+            H = input.H,
+            X = input.X,
+            Y = input.Y,
+            Q = input.Q,
+            HeatTreatmentAllowanceMm = input.HeatTreatmentAllowanceMm
+        };
+    }
+
+    private static CalculationResultDto ToResultDto(RingCalculationResult result)
+    {
+        return new CalculationResultDto
+        {
+            H1 = result.H1,
+            H2 = result.H2,
+            Allowance = result.Allowance,
+            LimitDeviation = result.LimitDeviation,
+            WorkpieceHBase = result.WorkpieceHBase,
+            WorkpieceHDelta = result.WorkpieceHDelta,
+            WorkpieceHWithSampleBase = result.WorkpieceHWithSampleBase,
+            WorkpieceHWithSampleDelta = result.WorkpieceHWithSampleDelta,
+            PartOuterDiameter = result.PartOuterDiameter,
+            WorkpieceOuterDiameterBase = result.WorkpieceOuterDiameterBase,
+            WorkpieceOuterDiameterDelta = result.WorkpieceOuterDiameterDelta,
+            WorkpieceOuterDiameterWithSampleBase = result.WorkpieceOuterDiameterWithSampleBase,
+            WorkpieceOuterDiameterWithSampleDelta = result.WorkpieceOuterDiameterWithSampleDelta,
+            PartInnerDiameter = result.PartInnerDiameter,
+            WorkpieceInnerDiameterBase = result.WorkpieceInnerDiameterBase,
+            WorkpieceInnerDiameterDelta = result.WorkpieceInnerDiameterDelta,
+            WorkpieceInnerDiameterWithSampleBase = result.WorkpieceInnerDiameterWithSampleBase,
+            WorkpieceInnerDiameterWithSampleDelta = result.WorkpieceInnerDiameterWithSampleDelta,
+            Recommendation = result.Recommendation,
+            Drawing = ToDrawingDto(result.Drawing)
+        };
+    }
+
+    private static DrawingDto ToDrawingDto(RingDrawing drawing)
+    {
+        return new DrawingDto
+        {
+            OuterDiameterMm = drawing.OuterDiameterMm,
+            InnerDiameterMm = drawing.InnerDiameterMm,
+            ViewBoxSize = drawing.ViewBoxSize,
+            Center = drawing.Center,
+            OuterRadius = drawing.OuterRadius,
+            InnerRadius = drawing.InnerRadius
+        };
     }
 }
