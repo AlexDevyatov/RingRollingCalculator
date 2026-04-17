@@ -7,10 +7,11 @@ public sealed class JsonTableLookupService : ITableLookupService
 
     public JsonTableLookupService(ParameterTablesDefinition tables)
     {
+        ArgumentNullException.ThrowIfNull(tables);
+
         _allowances = tables.Allowances;
         _limitDeviations = tables.LimitDeviations;
-        ValidateTable(_allowances, "припусков");
-        ValidateTable(_limitDeviations, "предельных отклонений");
+        ValidateTables();
     }
 
     public TableLookupResult GetValues(int h, int d)
@@ -37,6 +38,12 @@ public sealed class JsonTableLookupService : ITableLookupService
         }
 
         return cell.Value;
+    }
+
+    private void ValidateTables()
+    {
+        ValidateTable(_allowances, "припусков");
+        ValidateTable(_limitDeviations, "предельных отклонений");
     }
 
     private static void ValidateTable(ParameterTableDefinition table, string tableName)

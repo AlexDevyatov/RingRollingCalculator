@@ -13,22 +13,24 @@ public sealed class CalculationService : ICalculationService
 
     public RingCalculationResult Calculate(RingCalculationRequest request)
     {
+        ArgumentNullException.ThrowIfNull(request);
+
         Validate(request);
         var derivedZ = request.X - 1;
         var h1 = request.H * request.X + request.Y * derivedZ + request.HeatTreatmentAllowanceMm;
         var h2 = request.H * request.X + request.Y * derivedZ + request.Q + request.HeatTreatmentAllowanceMm;
 
-        var tableValues1 = _tableLookupService.GetValues(h1, request.D);
-        var tableValues2 = _tableLookupService.GetValues(h2, request.D);
+        var tableValuesForH1 = _tableLookupService.GetValues(h1, request.D);
+        var tableValuesForH2 = _tableLookupService.GetValues(h2, request.D);
 
-        var workpieceHBase = h1 + tableValues1.Allowance;
-        var workpieceHWithSampleBase = h2 + tableValues2.Allowance;
+        var workpieceHBase = h1 + tableValuesForH1.Allowance;
+        var workpieceHWithSampleBase = h2 + tableValuesForH2.Allowance;
         var partOuterDiameter = request.D + request.HeatTreatmentAllowanceMm;
-        var workpieceOuterDiameterBase = request.D + tableValues1.Allowance + request.HeatTreatmentAllowanceMm;
-        var workpieceOuterDiameterWithSampleBase = request.D + tableValues2.Allowance + request.HeatTreatmentAllowanceMm;
+        var workpieceOuterDiameterBase = request.D + tableValuesForH1.Allowance + request.HeatTreatmentAllowanceMm;
+        var workpieceOuterDiameterWithSampleBase = request.D + tableValuesForH2.Allowance + request.HeatTreatmentAllowanceMm;
         var partInnerDiameter = request.d - request.HeatTreatmentAllowanceMm;
-        var workpieceInnerDiameterBase = partInnerDiameter - tableValues1.Allowance;
-        var workpieceInnerDiameterWithSampleBase = partInnerDiameter - tableValues2.Allowance;
+        var workpieceInnerDiameterBase = partInnerDiameter - tableValuesForH1.Allowance;
+        var workpieceInnerDiameterWithSampleBase = partInnerDiameter - tableValuesForH2.Allowance;
 
         if (partInnerDiameter <= 0)
         {
@@ -46,22 +48,22 @@ public sealed class CalculationService : ICalculationService
         {
             H1 = h1,
             H2 = h2,
-            Allowance = tableValues1.Allowance,
-            LimitDeviation = tableValues1.LimitDeviation,
+            Allowance = tableValuesForH1.Allowance,
+            LimitDeviation = tableValuesForH1.LimitDeviation,
             WorkpieceHBase = workpieceHBase,
-            WorkpieceHDelta = tableValues1.LimitDeviation,
+            WorkpieceHDelta = tableValuesForH1.LimitDeviation,
             WorkpieceHWithSampleBase = workpieceHWithSampleBase,
-            WorkpieceHWithSampleDelta = tableValues2.LimitDeviation,
+            WorkpieceHWithSampleDelta = tableValuesForH2.LimitDeviation,
             PartOuterDiameter = partOuterDiameter,
             WorkpieceOuterDiameterBase = workpieceOuterDiameterBase,
-            WorkpieceOuterDiameterDelta = tableValues1.LimitDeviation,
+            WorkpieceOuterDiameterDelta = tableValuesForH1.LimitDeviation,
             WorkpieceOuterDiameterWithSampleBase = workpieceOuterDiameterWithSampleBase,
-            WorkpieceOuterDiameterWithSampleDelta = tableValues2.LimitDeviation,
+            WorkpieceOuterDiameterWithSampleDelta = tableValuesForH2.LimitDeviation,
             PartInnerDiameter = partInnerDiameter,
             WorkpieceInnerDiameterBase = workpieceInnerDiameterBase,
-            WorkpieceInnerDiameterDelta = tableValues1.LimitDeviation * 3,
+            WorkpieceInnerDiameterDelta = tableValuesForH1.LimitDeviation * 3,
             WorkpieceInnerDiameterWithSampleBase = workpieceInnerDiameterWithSampleBase,
-            WorkpieceInnerDiameterWithSampleDelta = tableValues2.LimitDeviation * 3,
+            WorkpieceInnerDiameterWithSampleDelta = tableValuesForH2.LimitDeviation * 3,
             Recommendation = BuildRecommendation(request),
             Drawing = BuildDrawing(partOuterDiameter, partInnerDiameter)
         };
@@ -80,7 +82,7 @@ public sealed class CalculationService : ICalculationService
             throw new ArgumentException("Все входные значения должны быть положительными.");
         }
 
-        if (request.X - 1 < 0)
+        if (request.X < 1)
         {
             throw new ArgumentException("Параметр x должен быть не меньше 1.");
         }
@@ -116,14 +118,14 @@ public sealed class CalculationService : ICalculationService
         const int viewBoxSize = 320;
         const int padding = 24;
         var scale = (double)(viewBoxSize - (2 * padding)) / outerDiameterMm;
-        var center = viewBoxSize / 2m;
+        var center = viewBoxSize / 2;
 
         return new RingDrawing
         {
             OuterDiameterMm = outerDiameterMm,
             InnerDiameterMm = innerDiameterMm,
             ViewBoxSize = viewBoxSize,
-            Center = (int)center,
+            Center = center,
             OuterRadius = (int)Math.Round((outerDiameterMm * scale) / 2d, MidpointRounding.AwayFromZero),
             InnerRadius = (int)Math.Round((innerDiameterMm * scale) / 2d, MidpointRounding.AwayFromZero)
         };
