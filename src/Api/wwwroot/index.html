@@ -16,23 +16,23 @@
       <form id="calculation-form" class="form">
         <label>
           D
-          <input type="number" name="outerDiameter" min="1" step="1" value="650" required>
+          <input type="number" name="outerDiameter" min="1" step="1" value="1360" required>
         </label>
         <label>
           d
-          <input type="number" name="innerDiameter" min="1" step="1" value="460" required>
+          <input type="number" name="innerDiameter" min="1" step="1" value="540" required>
         </label>
         <label>
           H
-          <input type="number" name="height" min="1" step="1" value="120" required>
+          <input type="number" name="height" min="1" step="1" value="215" required>
         </label>
         <label>
           x (количество деталей в поковке)
-          <input type="number" name="x" min="1" step="1" value="8" required>
+          <input type="number" name="x" min="1" step="1" value="2" required>
         </label>
         <label>
           y (длина реза)
-          <input type="number" name="y" min="1" step="1" value="6" required>
+          <input type="number" name="y" min="1" step="1" value="20" required>
         </label>
         <div class="derived-field">
           <span>z (количество резов = x-1)</span>
@@ -40,11 +40,11 @@
         </div>
         <label>
           Q (напуск на пробу)
-          <input type="number" name="q" min="1" step="1" value="1" required>
+          <input type="number" name="q" min="1" step="1" value="60" required>
         </label>
         <label>
           Напуск на ТО
-          <input type="number" name="heatTreatmentAllowanceMm" min="0" step="1" value="5" required>
+          <input type="number" name="heatTreatmentAllowanceMm" min="0" step="1" value="0" required>
         </label>
         <button type="submit">Рассчитать</button>
       </form>
