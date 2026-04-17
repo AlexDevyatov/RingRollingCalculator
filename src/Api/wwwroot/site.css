@@ -345,6 +345,17 @@ dt {
   gap: 10px;
 }
 
+.drawing-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.drawing-section {
+  display: grid;
+  gap: 10px;
+}
+
 dt {
   margin-bottom: 8px;
   font-size: 0.78rem;
@@ -385,12 +396,53 @@ dd {
   stroke-width: 1;
 }
 
-.outer-ring {
-  fill: #6d8ea3;
+.engineering-preview {
+  max-width: 100%;
+  min-height: 300px;
 }
 
-.inner-ring {
+.drawing-body {
+  fill: none;
+  stroke: #243543;
+  stroke-width: 2;
+}
+
+.drawing-hole {
   fill: #eff3f6;
+  stroke: #243543;
+  stroke-width: 1.8;
+}
+
+.drawing-section-fill {
+  stroke: none;
+}
+
+.drawing-axis {
+  stroke: #7f8d99;
+  stroke-width: 1;
+  stroke-dasharray: 7 5;
+}
+
+.drawing-extension,
+.drawing-dimension {
+  stroke: #4c5a68;
+  stroke-width: 1.1;
+  fill: none;
+}
+
+.drawing-text {
+  fill: #243543;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.drawing-arrow {
+  fill: #4c5a68;
+}
+
+.drawing-hatch {
+  stroke: rgba(36, 53, 67, 0.35);
+  stroke-width: 2;
 }
 
 .preview-caption {
@@ -415,6 +467,7 @@ dd {
   }
 
   .field-grid,
+  .drawing-sections,
   .mass-sections,
   .result-grid {
     grid-template-columns: 1fr;

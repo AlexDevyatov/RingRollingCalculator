@@ -155,15 +155,23 @@
 
       <section class="results-block preview-block">
         <div class="block-header">
-          <h3>Схема кольца</h3>
-          <p>Оперативный SVG-просмотр расчетной геометрии.</p>
+          <h3>Чертежи поковок</h3>
+          <p>Инженерные SVG-схемы поковки без пробы и с пробой с основными размерами.</p>
         </div>
-        <svg id="ring-preview" class="preview" viewBox="0 0 320 320" role="img" aria-label="Предпросмотр чертежа кольца">
-          <rect width="320" height="320" rx="8" class="preview-bg"></rect>
-          <circle id="outer-ring" cx="160" cy="160" r="110" class="outer-ring"></circle>
-          <circle id="inner-ring" cx="160" cy="160" r="62" class="inner-ring"></circle>
-          <text x="160" y="302" text-anchor="middle" class="preview-caption">Расчетная схема кольца</text>
-        </svg>
+        <div class="drawing-sections">
+          <section class="drawing-section">
+            <div class="block-header">
+              <h3>Без пробы</h3>
+            </div>
+            <svg id="drawing-without-sample" class="preview engineering-preview" role="img" aria-label="Чертеж поковки без пробы"></svg>
+          </section>
+          <section class="drawing-section">
+            <div class="block-header">
+              <h3>С пробой</h3>
+            </div>
+            <svg id="drawing-with-sample" class="preview engineering-preview" role="img" aria-label="Чертеж поковки с пробой"></svg>
+          </section>
+        </div>
       </section>
 
       <div class="result-actions">

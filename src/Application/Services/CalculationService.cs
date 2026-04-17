@@ -79,7 +79,13 @@ public sealed class CalculationService : ICalculationService
                 tableValuesForH2.LimitDeviation,
                 workpieceInnerDiameterWithSampleBase,
                 tableValuesForH2.LimitDeviation * 3),
-            Drawing = BuildDrawing(partOuterDiameter, partInnerDiameter)
+            Drawing = BuildDrawing(
+                workpieceOuterDiameterBase,
+                workpieceInnerDiameterBase,
+                workpieceHBase,
+                workpieceOuterDiameterWithSampleBase,
+                workpieceInnerDiameterWithSampleBase,
+                workpieceHWithSampleBase)
         };
     }
 
@@ -151,21 +157,52 @@ public sealed class CalculationService : ICalculationService
         return "Параметры находятся в базовом диапазоне расчета.";
     }
 
-    private static RingDrawing BuildDrawing(int outerDiameterMm, int innerDiameterMm)
+    private static RingDrawing BuildDrawing(
+        int outerDiameterWithoutSampleMm,
+        int innerDiameterWithoutSampleMm,
+        int heightWithoutSampleMm,
+        int outerDiameterWithSampleMm,
+        int innerDiameterWithSampleMm,
+        int heightWithSampleMm)
     {
-        const int viewBoxSize = 320;
-        const int padding = 24;
-        var scale = (double)(viewBoxSize - (2 * padding)) / outerDiameterMm;
-        var center = viewBoxSize / 2;
-
         return new RingDrawing
+        {
+            WithoutSample = BuildDrawingScenario(
+                outerDiameterWithoutSampleMm,
+                innerDiameterWithoutSampleMm,
+                heightWithoutSampleMm),
+            WithSample = BuildDrawingScenario(
+                outerDiameterWithSampleMm,
+                innerDiameterWithSampleMm,
+                heightWithSampleMm)
+        };
+    }
+
+    private static ForgingDrawingScenario BuildDrawingScenario(int outerDiameterMm, int innerDiameterMm, int heightMm)
+    {
+        const int viewBoxWidth = 420;
+        const int viewBoxHeight = 300;
+        const int horizontalPadding = 96;
+        const int verticalPadding = 36;
+
+        var horizontalScale = (double)(viewBoxWidth - (2 * horizontalPadding)) / heightMm;
+        var verticalScale = (double)(viewBoxHeight - (2 * verticalPadding)) / outerDiameterMm;
+        var scale = Math.Min(horizontalScale, verticalScale);
+        var centerX = viewBoxWidth / 2;
+        var centerY = viewBoxHeight / 2;
+
+        return new ForgingDrawingScenario
         {
             OuterDiameterMm = outerDiameterMm,
             InnerDiameterMm = innerDiameterMm,
-            ViewBoxSize = viewBoxSize,
-            Center = center,
-            OuterRadius = (int)Math.Round((outerDiameterMm * scale) / 2d, MidpointRounding.AwayFromZero),
-            InnerRadius = (int)Math.Round((innerDiameterMm * scale) / 2d, MidpointRounding.AwayFromZero)
+            HeightMm = heightMm,
+            ViewBoxWidth = viewBoxWidth,
+            ViewBoxHeight = viewBoxHeight,
+            CenterX = centerX,
+            CenterY = centerY,
+            HalfHeight = (int)Math.Round((heightMm * scale) / 2d, MidpointRounding.AwayFromZero),
+            OuterHalfDiameter = (int)Math.Round((outerDiameterMm * scale) / 2d, MidpointRounding.AwayFromZero),
+            InnerHalfDiameter = (int)Math.Round((innerDiameterMm * scale) / 2d, MidpointRounding.AwayFromZero)
         };
     }
 

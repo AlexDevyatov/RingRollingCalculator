@@ -110,12 +110,25 @@ public sealed class CalculationController : ControllerBase
     {
         return new DrawingDto
         {
-            OuterDiameterMm = drawing.OuterDiameterMm,
-            InnerDiameterMm = drawing.InnerDiameterMm,
-            ViewBoxSize = drawing.ViewBoxSize,
-            Center = drawing.Center,
-            OuterRadius = drawing.OuterRadius,
-            InnerRadius = drawing.InnerRadius
+            WithoutSample = ToDrawingScenarioDto(drawing.WithoutSample),
+            WithSample = ToDrawingScenarioDto(drawing.WithSample)
+        };
+    }
+
+    private static ForgingDrawingScenarioDto ToDrawingScenarioDto(ForgingDrawingScenario scenario)
+    {
+        return new ForgingDrawingScenarioDto
+        {
+            OuterDiameterMm = scenario.OuterDiameterMm,
+            InnerDiameterMm = scenario.InnerDiameterMm,
+            HeightMm = scenario.HeightMm,
+            ViewBoxWidth = scenario.ViewBoxWidth,
+            ViewBoxHeight = scenario.ViewBoxHeight,
+            CenterX = scenario.CenterX,
+            CenterY = scenario.CenterY,
+            HalfHeight = scenario.HalfHeight,
+            OuterHalfDiameter = scenario.OuterHalfDiameter,
+            InnerHalfDiameter = scenario.InnerHalfDiameter
         };
     }
 }

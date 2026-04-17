@@ -34,10 +34,9 @@ const resultFields = {
   massWithSampleRingMaximum: document.getElementById("massWithSampleRingMaximum")
 };
 
-const ringPreview = {
-  svg: document.getElementById("ring-preview"),
-  outer: document.getElementById("outer-ring"),
-  inner: document.getElementById("inner-ring")
+const drawingPreviews = {
+  withoutSample: document.getElementById("drawing-without-sample"),
+  withSample: document.getElementById("drawing-with-sample")
 };
 
 const storedInput = sessionStorage.getItem(calculationInputStorageKey);
@@ -83,13 +82,8 @@ function renderResult(result) {
   resultFields.massWithSampleRingNominal.textContent = formatMass(result.massWithSample.ringNominal);
   resultFields.massWithSampleRingMaximum.textContent = formatMass(result.massWithSample.ringMaximum);
 
-  ringPreview.svg.setAttribute("viewBox", `0 0 ${result.drawing.viewBoxSize} ${result.drawing.viewBoxSize}`);
-  ringPreview.outer.setAttribute("cx", result.drawing.center);
-  ringPreview.outer.setAttribute("cy", result.drawing.center);
-  ringPreview.outer.setAttribute("r", result.drawing.outerRadius);
-  ringPreview.inner.setAttribute("cx", result.drawing.center);
-  ringPreview.inner.setAttribute("cy", result.drawing.center);
-  ringPreview.inner.setAttribute("r", result.drawing.innerRadius);
+  renderEngineeringDrawing(drawingPreviews.withoutSample, result.drawing.withoutSample);
+  renderEngineeringDrawing(drawingPreviews.withSample, result.drawing.withSample);
 }
 
 function formatRange(baseValue, deltaValue) {
@@ -102,4 +96,60 @@ function formatMass(value) {
 
 function formatMassMeta(point) {
   return `D = ${point.diameter} мм, r = ${point.radius.toFixed(3)} мм, H = ${point.height} мм, V = ${point.volume.toFixed(3)} мм3`;
+}
+
+function renderEngineeringDrawing(svg, scenario) {
+  if (!(svg instanceof SVGElement) || scenario === undefined) {
+    return;
+  }
+
+  const left = scenario.centerX - scenario.halfHeight;
+  const right = scenario.centerX + scenario.halfHeight;
+  const top = scenario.centerY - scenario.outerHalfDiameter;
+  const bottom = scenario.centerY + scenario.outerHalfDiameter;
+  const innerTop = scenario.centerY - scenario.innerHalfDiameter;
+  const innerBottom = scenario.centerY + scenario.innerHalfDiameter;
+  const outerDimensionX = left - 34;
+  const innerDimensionX = right + 30;
+  const heightDimensionY = bottom + 34;
+  const axisTop = top - 20;
+  const axisBottom = bottom + 20;
+  const axisLeft = left - 20;
+  const axisRight = right + 20;
+
+  svg.setAttribute("viewBox", `0 0 ${scenario.viewBoxWidth} ${scenario.viewBoxHeight}`);
+  svg.innerHTML = `
+    <defs>
+      <marker id="${svg.id}-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse">
+        <path d="M 0 0 L 8 4 L 0 8 z" class="drawing-arrow"></path>
+      </marker>
+      <pattern id="${svg.id}-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="8" class="drawing-hatch"></line>
+      </pattern>
+    </defs>
+    <rect width="${scenario.viewBoxWidth}" height="${scenario.viewBoxHeight}" rx="8" class="preview-bg"></rect>
+    <line x1="${scenario.centerX}" y1="${axisTop}" x2="${scenario.centerX}" y2="${axisBottom}" class="drawing-axis"></line>
+    <line x1="${axisLeft}" y1="${scenario.centerY}" x2="${axisRight}" y2="${scenario.centerY}" class="drawing-axis"></line>
+    <rect x="${left}" y="${top}" width="${scenario.halfHeight * 2}" height="${scenario.outerHalfDiameter * 2}" class="drawing-body"></rect>
+    <rect x="${left}" y="${top}" width="${scenario.halfHeight * 2}" height="${scenario.outerHalfDiameter - scenario.innerHalfDiameter}" class="drawing-section-fill" fill="url(#${svg.id}-hatch)"></rect>
+    <rect x="${left}" y="${innerBottom}" width="${scenario.halfHeight * 2}" height="${scenario.outerHalfDiameter - scenario.innerHalfDiameter}" class="drawing-section-fill" fill="url(#${svg.id}-hatch)"></rect>
+    <rect x="${left}" y="${innerTop}" width="${scenario.halfHeight * 2}" height="${scenario.innerHalfDiameter * 2}" class="drawing-hole"></rect>
+
+    <line x1="${left}" y1="${top}" x2="${outerDimensionX}" y2="${top}" class="drawing-extension"></line>
+    <line x1="${left}" y1="${bottom}" x2="${outerDimensionX}" y2="${bottom}" class="drawing-extension"></line>
+    <line x1="${outerDimensionX}" y1="${top}" x2="${outerDimensionX}" y2="${bottom}" class="drawing-dimension" marker-start="url(#${svg.id}-arrow)" marker-end="url(#${svg.id}-arrow)"></line>
+    <text x="${outerDimensionX - 10}" y="${scenario.centerY}" class="drawing-text" text-anchor="end">⌀${scenario.outerDiameterMm}</text>
+
+    <line x1="${right}" y1="${innerTop}" x2="${innerDimensionX}" y2="${innerTop}" class="drawing-extension"></line>
+    <line x1="${right}" y1="${innerBottom}" x2="${innerDimensionX}" y2="${innerBottom}" class="drawing-extension"></line>
+    <line x1="${innerDimensionX}" y1="${innerTop}" x2="${innerDimensionX}" y2="${innerBottom}" class="drawing-dimension" marker-start="url(#${svg.id}-arrow)" marker-end="url(#${svg.id}-arrow)"></line>
+    <text x="${innerDimensionX + 10}" y="${scenario.centerY}" class="drawing-text" text-anchor="start">⌀${scenario.innerDiameterMm}</text>
+
+    <line x1="${left}" y1="${bottom}" x2="${left}" y2="${heightDimensionY}" class="drawing-extension"></line>
+    <line x1="${right}" y1="${bottom}" x2="${right}" y2="${heightDimensionY}" class="drawing-extension"></line>
+    <line x1="${left}" y1="${heightDimensionY}" x2="${right}" y2="${heightDimensionY}" class="drawing-dimension" marker-start="url(#${svg.id}-arrow)" marker-end="url(#${svg.id}-arrow)"></line>
+    <text x="${scenario.centerX}" y="${heightDimensionY - 8}" class="drawing-text" text-anchor="middle">${scenario.heightMm}</text>
+
+    <text x="${scenario.centerX}" y="22" text-anchor="middle" class="preview-caption">Размеры поковки: D, d, H</text>
+  `;
 }
