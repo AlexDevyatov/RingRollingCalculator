@@ -40,5 +40,9 @@ public sealed class CalculationResultDto
 
     public string Recommendation { get; init; } = string.Empty;
 
+    public MassCalculationDto MassWithoutSample { get; init; } = new();
+
+    public MassCalculationDto MassWithSample { get; init; } = new();
+
     public DrawingDto Drawing { get; init; } = new();
 }

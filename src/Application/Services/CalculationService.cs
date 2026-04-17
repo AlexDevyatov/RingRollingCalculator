@@ -65,7 +65,45 @@ public sealed class CalculationService : ICalculationService
             WorkpieceInnerDiameterWithSampleBase = workpieceInnerDiameterWithSampleBase,
             WorkpieceInnerDiameterWithSampleDelta = tableValuesForH2.LimitDeviation * 3,
             Recommendation = BuildRecommendation(request),
+            MassWithoutSample = BuildMassCalculation(
+                workpieceOuterDiameterBase,
+                tableValuesForH1.LimitDeviation,
+                workpieceHBase,
+                tableValuesForH1.LimitDeviation,
+                workpieceInnerDiameterBase,
+                tableValuesForH1.LimitDeviation * 3),
+            MassWithSample = BuildMassCalculation(
+                workpieceOuterDiameterWithSampleBase,
+                tableValuesForH2.LimitDeviation,
+                workpieceHWithSampleBase,
+                tableValuesForH2.LimitDeviation,
+                workpieceInnerDiameterWithSampleBase,
+                tableValuesForH2.LimitDeviation * 3),
             Drawing = BuildDrawing(partOuterDiameter, partInnerDiameter)
+        };
+    }
+
+    private static RingMassCalculation BuildMassCalculation(
+        int outerDiameterBase,
+        int outerDiameterDelta,
+        int heightBase,
+        int heightDelta,
+        int innerDiameterBase,
+        int innerDiameterDelta)
+    {
+        var outerNominal = CalculateCylinderMass(outerDiameterBase, heightBase);
+        var outerMaximum = CalculateCylinderMass(outerDiameterBase + outerDiameterDelta, heightBase + heightDelta);
+        var innerNominal = CalculateCylinderMass(innerDiameterBase, heightBase);
+        var innerMaximum = CalculateCylinderMass(innerDiameterBase - innerDiameterDelta, heightBase + heightDelta);
+
+        return new RingMassCalculation
+        {
+            OuterNominal = outerNominal,
+            OuterMaximum = outerMaximum,
+            InnerNominal = innerNominal,
+            InnerMaximum = innerMaximum,
+            RingNominal = outerNominal - innerNominal,
+            RingMaximum = outerMaximum - innerMaximum
         };
     }
 
@@ -129,5 +167,13 @@ public sealed class CalculationService : ICalculationService
             OuterRadius = (int)Math.Round((outerDiameterMm * scale) / 2d, MidpointRounding.AwayFromZero),
             InnerRadius = (int)Math.Round((innerDiameterMm * scale) / 2d, MidpointRounding.AwayFromZero)
         };
+    }
+
+    private static double CalculateCylinderMass(int diameterMm, int heightMm)
+    {
+        var radiusMm = diameterMm / 2d;
+        var volume = Math.PI * radiusMm * radiusMm * heightMm;
+
+        return volume * 0.78d / 100000000d;
     }
 }

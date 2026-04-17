@@ -40,5 +40,9 @@ public sealed class RingCalculationResult
 
     public string Recommendation { get; init; } = string.Empty;
 
+    public RingMassCalculation MassWithoutSample { get; init; } = new();
+
+    public RingMassCalculation MassWithSample { get; init; } = new();
+
     public RingDrawing Drawing { get; init; } = new();
 }

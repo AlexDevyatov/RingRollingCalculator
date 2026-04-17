@@ -11,7 +11,19 @@ const resultFields = {
   workpieceOuterDiameterWithSample: document.getElementById("workpieceOuterDiameterWithSample"),
   partInnerDiameter: document.getElementById("partInnerDiameter"),
   workpieceInnerDiameter: document.getElementById("workpieceInnerDiameter"),
-  workpieceInnerDiameterWithSample: document.getElementById("workpieceInnerDiameterWithSample")
+  workpieceInnerDiameterWithSample: document.getElementById("workpieceInnerDiameterWithSample"),
+  massWithoutSampleOuterNominal: document.getElementById("massWithoutSampleOuterNominal"),
+  massWithoutSampleOuterMaximum: document.getElementById("massWithoutSampleOuterMaximum"),
+  massWithoutSampleInnerNominal: document.getElementById("massWithoutSampleInnerNominal"),
+  massWithoutSampleInnerMaximum: document.getElementById("massWithoutSampleInnerMaximum"),
+  massWithoutSampleRingNominal: document.getElementById("massWithoutSampleRingNominal"),
+  massWithoutSampleRingMaximum: document.getElementById("massWithoutSampleRingMaximum"),
+  massWithSampleOuterNominal: document.getElementById("massWithSampleOuterNominal"),
+  massWithSampleOuterMaximum: document.getElementById("massWithSampleOuterMaximum"),
+  massWithSampleInnerNominal: document.getElementById("massWithSampleInnerNominal"),
+  massWithSampleInnerMaximum: document.getElementById("massWithSampleInnerMaximum"),
+  massWithSampleRingNominal: document.getElementById("massWithSampleRingNominal"),
+  massWithSampleRingMaximum: document.getElementById("massWithSampleRingMaximum")
 };
 
 const ringPreview = {
@@ -42,6 +54,18 @@ function renderResult(result) {
   resultFields.partInnerDiameter.textContent = `${result.partInnerDiameter} мм`;
   resultFields.workpieceInnerDiameter.textContent = formatRange(result.workpieceInnerDiameterBase, result.workpieceInnerDiameterDelta);
   resultFields.workpieceInnerDiameterWithSample.textContent = formatRange(result.workpieceInnerDiameterWithSampleBase, result.workpieceInnerDiameterWithSampleDelta);
+  resultFields.massWithoutSampleOuterNominal.textContent = formatMass(result.massWithoutSample.outerNominal);
+  resultFields.massWithoutSampleOuterMaximum.textContent = formatMass(result.massWithoutSample.outerMaximum);
+  resultFields.massWithoutSampleInnerNominal.textContent = formatMass(result.massWithoutSample.innerNominal);
+  resultFields.massWithoutSampleInnerMaximum.textContent = formatMass(result.massWithoutSample.innerMaximum);
+  resultFields.massWithoutSampleRingNominal.textContent = formatMass(result.massWithoutSample.ringNominal);
+  resultFields.massWithoutSampleRingMaximum.textContent = formatMass(result.massWithoutSample.ringMaximum);
+  resultFields.massWithSampleOuterNominal.textContent = formatMass(result.massWithSample.outerNominal);
+  resultFields.massWithSampleOuterMaximum.textContent = formatMass(result.massWithSample.outerMaximum);
+  resultFields.massWithSampleInnerNominal.textContent = formatMass(result.massWithSample.innerNominal);
+  resultFields.massWithSampleInnerMaximum.textContent = formatMass(result.massWithSample.innerMaximum);
+  resultFields.massWithSampleRingNominal.textContent = formatMass(result.massWithSample.ringNominal);
+  resultFields.massWithSampleRingMaximum.textContent = formatMass(result.massWithSample.ringMaximum);
 
   ringPreview.svg.setAttribute("viewBox", `0 0 ${result.drawing.viewBoxSize} ${result.drawing.viewBoxSize}`);
   ringPreview.outer.setAttribute("cx", result.drawing.center);
@@ -54,4 +78,8 @@ function renderResult(result) {
 
 function formatRange(baseValue, deltaValue) {
   return `${baseValue} ± ${deltaValue} мм`;
+}
+
+function formatMass(value) {
+  return `${value.toFixed(3)} кг`;
 }

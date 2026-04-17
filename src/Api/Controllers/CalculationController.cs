@@ -75,7 +75,22 @@ public sealed class CalculationController : ControllerBase
             WorkpieceInnerDiameterWithSampleBase = result.WorkpieceInnerDiameterWithSampleBase,
             WorkpieceInnerDiameterWithSampleDelta = result.WorkpieceInnerDiameterWithSampleDelta,
             Recommendation = result.Recommendation,
+            MassWithoutSample = ToMassDto(result.MassWithoutSample),
+            MassWithSample = ToMassDto(result.MassWithSample),
             Drawing = ToDrawingDto(result.Drawing)
+        };
+    }
+
+    private static MassCalculationDto ToMassDto(RingMassCalculation calculation)
+    {
+        return new MassCalculationDto
+        {
+            OuterNominal = calculation.OuterNominal,
+            OuterMaximum = calculation.OuterMaximum,
+            InnerNominal = calculation.InnerNominal,
+            InnerMaximum = calculation.InnerMaximum,
+            RingNominal = calculation.RingNominal,
+            RingMaximum = calculation.RingMaximum
         };
     }
 
