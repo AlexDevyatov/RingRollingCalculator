@@ -85,12 +85,24 @@ public sealed class CalculationController : ControllerBase
     {
         return new MassCalculationDto
         {
-            OuterNominal = calculation.OuterNominal,
-            OuterMaximum = calculation.OuterMaximum,
-            InnerNominal = calculation.InnerNominal,
-            InnerMaximum = calculation.InnerMaximum,
+            OuterNominal = ToMassPointDto(calculation.OuterNominal),
+            OuterMaximum = ToMassPointDto(calculation.OuterMaximum),
+            InnerNominal = ToMassPointDto(calculation.InnerNominal),
+            InnerMaximum = ToMassPointDto(calculation.InnerMaximum),
             RingNominal = calculation.RingNominal,
             RingMaximum = calculation.RingMaximum
+        };
+    }
+
+    private static MassPointDto ToMassPointDto(RingMassPoint point)
+    {
+        return new MassPointDto
+        {
+            Diameter = point.Diameter,
+            Radius = point.Radius,
+            Height = point.Height,
+            Volume = point.Volume,
+            Mass = point.Mass
         };
     }
 

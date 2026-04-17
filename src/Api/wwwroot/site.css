@@ -359,6 +359,13 @@ dd {
   color: var(--text);
 }
 
+.mass-meta {
+  margin-top: 8px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
 .preview-block {
   background: #eef2f5;
 }

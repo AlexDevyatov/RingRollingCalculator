@@ -13,15 +13,23 @@ const resultFields = {
   workpieceInnerDiameter: document.getElementById("workpieceInnerDiameter"),
   workpieceInnerDiameterWithSample: document.getElementById("workpieceInnerDiameterWithSample"),
   massWithoutSampleOuterNominal: document.getElementById("massWithoutSampleOuterNominal"),
+  massWithoutSampleOuterNominalMeta: document.getElementById("massWithoutSampleOuterNominalMeta"),
   massWithoutSampleOuterMaximum: document.getElementById("massWithoutSampleOuterMaximum"),
+  massWithoutSampleOuterMaximumMeta: document.getElementById("massWithoutSampleOuterMaximumMeta"),
   massWithoutSampleInnerNominal: document.getElementById("massWithoutSampleInnerNominal"),
+  massWithoutSampleInnerNominalMeta: document.getElementById("massWithoutSampleInnerNominalMeta"),
   massWithoutSampleInnerMaximum: document.getElementById("massWithoutSampleInnerMaximum"),
+  massWithoutSampleInnerMaximumMeta: document.getElementById("massWithoutSampleInnerMaximumMeta"),
   massWithoutSampleRingNominal: document.getElementById("massWithoutSampleRingNominal"),
   massWithoutSampleRingMaximum: document.getElementById("massWithoutSampleRingMaximum"),
   massWithSampleOuterNominal: document.getElementById("massWithSampleOuterNominal"),
+  massWithSampleOuterNominalMeta: document.getElementById("massWithSampleOuterNominalMeta"),
   massWithSampleOuterMaximum: document.getElementById("massWithSampleOuterMaximum"),
+  massWithSampleOuterMaximumMeta: document.getElementById("massWithSampleOuterMaximumMeta"),
   massWithSampleInnerNominal: document.getElementById("massWithSampleInnerNominal"),
+  massWithSampleInnerNominalMeta: document.getElementById("massWithSampleInnerNominalMeta"),
   massWithSampleInnerMaximum: document.getElementById("massWithSampleInnerMaximum"),
+  massWithSampleInnerMaximumMeta: document.getElementById("massWithSampleInnerMaximumMeta"),
   massWithSampleRingNominal: document.getElementById("massWithSampleRingNominal"),
   massWithSampleRingMaximum: document.getElementById("massWithSampleRingMaximum")
 };
@@ -54,16 +62,24 @@ function renderResult(result) {
   resultFields.partInnerDiameter.textContent = `${result.partInnerDiameter} мм`;
   resultFields.workpieceInnerDiameter.textContent = formatRange(result.workpieceInnerDiameterBase, result.workpieceInnerDiameterDelta);
   resultFields.workpieceInnerDiameterWithSample.textContent = formatRange(result.workpieceInnerDiameterWithSampleBase, result.workpieceInnerDiameterWithSampleDelta);
-  resultFields.massWithoutSampleOuterNominal.textContent = formatMass(result.massWithoutSample.outerNominal);
-  resultFields.massWithoutSampleOuterMaximum.textContent = formatMass(result.massWithoutSample.outerMaximum);
-  resultFields.massWithoutSampleInnerNominal.textContent = formatMass(result.massWithoutSample.innerNominal);
-  resultFields.massWithoutSampleInnerMaximum.textContent = formatMass(result.massWithoutSample.innerMaximum);
+  resultFields.massWithoutSampleOuterNominal.textContent = formatMass(result.massWithoutSample.outerNominal.mass);
+  resultFields.massWithoutSampleOuterNominalMeta.textContent = formatMassMeta(result.massWithoutSample.outerNominal);
+  resultFields.massWithoutSampleOuterMaximum.textContent = formatMass(result.massWithoutSample.outerMaximum.mass);
+  resultFields.massWithoutSampleOuterMaximumMeta.textContent = formatMassMeta(result.massWithoutSample.outerMaximum);
+  resultFields.massWithoutSampleInnerNominal.textContent = formatMass(result.massWithoutSample.innerNominal.mass);
+  resultFields.massWithoutSampleInnerNominalMeta.textContent = formatMassMeta(result.massWithoutSample.innerNominal);
+  resultFields.massWithoutSampleInnerMaximum.textContent = formatMass(result.massWithoutSample.innerMaximum.mass);
+  resultFields.massWithoutSampleInnerMaximumMeta.textContent = formatMassMeta(result.massWithoutSample.innerMaximum);
   resultFields.massWithoutSampleRingNominal.textContent = formatMass(result.massWithoutSample.ringNominal);
   resultFields.massWithoutSampleRingMaximum.textContent = formatMass(result.massWithoutSample.ringMaximum);
-  resultFields.massWithSampleOuterNominal.textContent = formatMass(result.massWithSample.outerNominal);
-  resultFields.massWithSampleOuterMaximum.textContent = formatMass(result.massWithSample.outerMaximum);
-  resultFields.massWithSampleInnerNominal.textContent = formatMass(result.massWithSample.innerNominal);
-  resultFields.massWithSampleInnerMaximum.textContent = formatMass(result.massWithSample.innerMaximum);
+  resultFields.massWithSampleOuterNominal.textContent = formatMass(result.massWithSample.outerNominal.mass);
+  resultFields.massWithSampleOuterNominalMeta.textContent = formatMassMeta(result.massWithSample.outerNominal);
+  resultFields.massWithSampleOuterMaximum.textContent = formatMass(result.massWithSample.outerMaximum.mass);
+  resultFields.massWithSampleOuterMaximumMeta.textContent = formatMassMeta(result.massWithSample.outerMaximum);
+  resultFields.massWithSampleInnerNominal.textContent = formatMass(result.massWithSample.innerNominal.mass);
+  resultFields.massWithSampleInnerNominalMeta.textContent = formatMassMeta(result.massWithSample.innerNominal);
+  resultFields.massWithSampleInnerMaximum.textContent = formatMass(result.massWithSample.innerMaximum.mass);
+  resultFields.massWithSampleInnerMaximumMeta.textContent = formatMassMeta(result.massWithSample.innerMaximum);
   resultFields.massWithSampleRingNominal.textContent = formatMass(result.massWithSample.ringNominal);
   resultFields.massWithSampleRingMaximum.textContent = formatMass(result.massWithSample.ringMaximum);
 
@@ -82,4 +98,8 @@ function formatRange(baseValue, deltaValue) {
 
 function formatMass(value) {
   return `${value.toFixed(3)} кг`;
+}
+
+function formatMassMeta(point) {
+  return `D = ${point.diameter} мм, r = ${point.radius.toFixed(3)} мм, H = ${point.height} мм, V = ${point.volume.toFixed(3)} мм3`;
 }

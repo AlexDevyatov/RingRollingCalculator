@@ -2,13 +2,13 @@ namespace WebApplication1.Domain.Models;
 
 public sealed class RingMassCalculation
 {
-    public decimal OuterNominal { get; init; }
+    public RingMassPoint OuterNominal { get; init; } = new();
 
-    public decimal OuterMaximum { get; init; }
+    public RingMassPoint OuterMaximum { get; init; } = new();
 
-    public decimal InnerNominal { get; init; }
+    public RingMassPoint InnerNominal { get; init; } = new();
 
-    public decimal InnerMaximum { get; init; }
+    public RingMassPoint InnerMaximum { get; init; } = new();
 
     public decimal RingNominal { get; init; }
 

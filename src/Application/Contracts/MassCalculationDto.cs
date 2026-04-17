@@ -2,13 +2,13 @@ namespace WebApplication1.Application.Contracts;
 
 public sealed class MassCalculationDto
 {
-    public decimal OuterNominal { get; init; }
+    public MassPointDto OuterNominal { get; init; } = new();
 
-    public decimal OuterMaximum { get; init; }
+    public MassPointDto OuterMaximum { get; init; } = new();
 
-    public decimal InnerNominal { get; init; }
+    public MassPointDto InnerNominal { get; init; } = new();
 
-    public decimal InnerMaximum { get; init; }
+    public MassPointDto InnerMaximum { get; init; } = new();
 
     public decimal RingNominal { get; init; }
 

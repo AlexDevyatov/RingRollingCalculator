@@ -91,10 +91,10 @@ public sealed class CalculationService : ICalculationService
         int innerDiameterBase,
         int innerDiameterDelta)
     {
-        var outerNominal = CalculateCylinderMass(outerDiameterBase, heightBase);
-        var outerMaximum = CalculateCylinderMass(outerDiameterBase + outerDiameterDelta, heightBase + heightDelta);
-        var innerNominal = CalculateCylinderMass(innerDiameterBase, heightBase);
-        var innerMaximum = CalculateCylinderMass(innerDiameterBase - innerDiameterDelta, heightBase + heightDelta);
+        var outerNominal = BuildMassPoint(outerDiameterBase, heightBase);
+        var outerMaximum = BuildMassPoint(outerDiameterBase + outerDiameterDelta, heightBase + heightDelta);
+        var innerNominal = BuildMassPoint(innerDiameterBase, heightBase);
+        var innerMaximum = BuildMassPoint(innerDiameterBase - innerDiameterDelta, heightBase + heightDelta);
 
         return new RingMassCalculation
         {
@@ -102,8 +102,8 @@ public sealed class CalculationService : ICalculationService
             OuterMaximum = outerMaximum,
             InnerNominal = innerNominal,
             InnerMaximum = innerMaximum,
-            RingNominal = outerNominal - innerNominal,
-            RingMaximum = outerMaximum - innerMaximum
+            RingNominal = outerNominal.Mass - innerNominal.Mass,
+            RingMaximum = outerMaximum.Mass - innerMaximum.Mass
         };
     }
 
@@ -169,13 +169,20 @@ public sealed class CalculationService : ICalculationService
         };
     }
 
-    private static decimal CalculateCylinderMass(int diameterMm, int heightMm)
+    private static RingMassPoint BuildMassPoint(int diameterMm, int heightMm)
     {
         const decimal pi = 3.1415926535897932384626433833m;
 
         var radiusMm = diameterMm / 2m;
         var volume = pi * radiusMm * radiusMm * heightMm;
 
-        return volume * 0.78m / 100000000m;
+        return new RingMassPoint
+        {
+            Diameter = diameterMm,
+            Radius = radiusMm,
+            Height = heightMm,
+            Volume = volume,
+            Mass = volume * 0.78m / 100000000m
+        };
     }
 }
