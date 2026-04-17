@@ -7,109 +7,85 @@
   <link rel="stylesheet" href="/site.css">
 </head>
 <body>
-  <main class="layout">
-    <section class="panel">
-      <p class="eyebrow">Раскатка кольца</p>
-      <h1>Калькулятор</h1>
-      <p class="lede">Введите исходные параметры, чтобы получить расчетный результат и предварительный просмотр кольца в SVG.</p>
+  <main class="layout layout-form-page">
+    <header class="topbar panel">
+      <div class="topbar-copy">
+        <p class="eyebrow">Участок раскатки колец</p>
+        <h1>Рабочее место расчета поковки</h1>
+      </div>
+    </header>
 
-      <form id="calculation-form" class="form">
-        <label>
-          D
-          <input type="number" name="outerDiameter" min="1" step="1" value="1360" required>
-        </label>
-        <label>
-          d
-          <input type="number" name="innerDiameter" min="1" step="1" value="540" required>
-        </label>
-        <label>
-          H
-          <input type="number" name="height" min="1" step="1" value="215" required>
-        </label>
-        <label>
-          x (количество деталей в поковке)
-          <input type="number" name="x" min="1" step="1" value="2" required>
-        </label>
-        <label>
-          y (длина реза)
-          <input type="number" name="y" min="1" step="1" value="20" required>
-        </label>
-        <div class="derived-field">
-          <span>z (количество резов = x-1)</span>
-          <output id="derived-z" for="calculation-form">7</output>
-        </div>
-        <label>
-          Q (напуск на пробу)
-          <input type="number" name="q" min="1" step="1" value="60" required>
-        </label>
-        <label>
-          Напуск на ТО
-          <input type="number" name="heatTreatmentAllowanceMm" min="0" step="1" value="0" required>
-        </label>
-        <button type="submit">Рассчитать</button>
-      </form>
-    </section>
-
-    <section class="panel panel-results">
-      <div class="result-header">
+    <section class="panel panel-input">
+      <div class="section-heading">
         <div>
-          <p class="eyebrow">Результат</p>
-          <h2>Расчетные параметры</h2>
+          <p class="eyebrow">Ввод данных</p>
+          <h2>Исходные параметры</h2>
         </div>
-        <p id="status" class="status">Готово к расчету.</p>
+        <p class="section-note">Все значения задаются в миллиметрах, кроме количества деталей и длины реза.</p>
       </div>
 
-      <dl id="result-grid" class="result-grid">
-        <div>
-          <dt>H1</dt>
-          <dd id="h1">-</dd>
-        </div>
-        <div>
-          <dt>H2</dt>
-          <dd id="h2">-</dd>
-        </div>
-        <div>
-          <dt>H заготовки</dt>
-          <dd id="workpieceH">-</dd>
-        </div>
-        <div>
-          <dt>H заготовки с пробой</dt>
-          <dd id="workpieceHWithSample">-</dd>
-        </div>
-        <div>
-          <dt>D детали</dt>
-          <dd id="partOuterDiameter">-</dd>
-        </div>
-        <div>
-          <dt>D заготовки</dt>
-          <dd id="workpieceOuterDiameter">-</dd>
-        </div>
-        <div>
-          <dt>D заготовки с пробой</dt>
-          <dd id="workpieceOuterDiameterWithSample">-</dd>
-        </div>
-        <div>
-          <dt>d детали</dt>
-          <dd id="partInnerDiameter">-</dd>
-        </div>
-        <div>
-          <dt>d заготовки</dt>
-          <dd id="workpieceInnerDiameter">-</dd>
-        </div>
-        <div>
-          <dt>d заготовки с пробой</dt>
-          <dd id="workpieceInnerDiameterWithSample">-</dd>
-        </div>
-      </dl>
+      <form id="calculation-form" class="form">
+        <section class="form-block">
+          <div class="block-header">
+            <h3>Геометрия кольца</h3>
+          </div>
+          <div class="field-grid">
+            <label>
+              <span class="field-code">D</span>
+              <span class="field-label">Наружный диаметр</span>
+              <input type="number" name="outerDiameter" min="1" step="1" value="1360" required>
+            </label>
+            <label>
+              <span class="field-code">d</span>
+              <span class="field-label">Внутренний диаметр</span>
+              <input type="number" name="innerDiameter" min="1" step="1" value="540" required>
+            </label>
+            <label>
+              <span class="field-code">H</span>
+              <span class="field-label">Высота детали</span>
+              <input type="number" name="height" min="1" step="1" value="215" required>
+            </label>
+            <label>
+              <span class="field-code">Q</span>
+              <span class="field-label">Напуск на пробу</span>
+              <input type="number" name="q" min="1" step="1" value="60" required>
+            </label>
+          </div>
+        </section>
 
-      <p id="recommendation" class="recommendation">Расчет еще не выполнен.</p>
+        <section class="form-block">
+          <div class="block-header">
+            <h3>Производственные параметры</h3>
+          </div>
+          <div class="field-grid">
+            <label>
+              <span class="field-code">x</span>
+              <span class="field-label">Количество деталей в поковке</span>
+              <input type="number" name="x" min="1" step="1" value="2" required>
+            </label>
+            <label>
+              <span class="field-code">y</span>
+              <span class="field-label">Длина реза</span>
+              <input type="number" name="y" min="1" step="1" value="20" required>
+            </label>
+            <div class="derived-field">
+              <span class="field-code">z</span>
+              <span class="field-label">Количество резов = x - 1</span>
+              <output id="derived-z" for="calculation-form">7</output>
+            </div>
+            <label>
+              <span class="field-code">ТО</span>
+              <span class="field-label">Напуск на термообработку</span>
+              <input type="number" name="heatTreatmentAllowanceMm" min="0" step="1" value="0" required>
+            </label>
+          </div>
+        </section>
 
-      <svg id="ring-preview" class="preview" viewBox="0 0 320 320" role="img" aria-label="Предпросмотр чертежа кольца">
-        <rect width="320" height="320" rx="24" class="preview-bg"></rect>
-        <circle id="outer-ring" cx="160" cy="160" r="110" class="outer-ring"></circle>
-        <circle id="inner-ring" cx="160" cy="160" r="62" class="inner-ring"></circle>
-        <text x="160" y="302" text-anchor="middle" class="preview-caption">SVG-предпросмотр</text>
-      </svg>
+        <div class="form-actions">
+          <button type="submit">Выполнить расчет</button>
+        </div>
+        <p id="form-error" class="form-error" hidden></p>
+      </form>
     </section>
   </main>
 

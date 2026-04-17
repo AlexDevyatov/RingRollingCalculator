@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Результаты расчета раскатки кольца</title>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <main class="layout layout-results-page">
+    <header class="topbar panel">
+      <div class="topbar-copy">
+        <p class="eyebrow">Участок раскатки колец</p>
+        <h1>Результаты расчета поковки</h1>
+        <p class="lede">Экран итоговых параметров заготовки и расчетной схемы кольца для технологической проверки.</p>
+      </div>
+    </header>
+
+    <section class="panel panel-results panel-results-page">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Результат расчета</p>
+          <h2>Итоговые параметры</h2>
+        </div>
+        <p class="section-note">Значения сформированы по последнему успешному расчету.</p>
+      </div>
+
+      <section class="results-block">
+        <div class="block-header">
+          <h3>Основные размеры</h3>
+          <p>Размеры детали и заготовки по расчету.</p>
+        </div>
+        <dl id="result-grid" class="result-grid">
+          <div>
+            <dt>H1</dt>
+            <dd id="h1">-</dd>
+          </div>
+          <div>
+            <dt>H2</dt>
+            <dd id="h2">-</dd>
+          </div>
+          <div>
+            <dt>H заготовки</dt>
+            <dd id="workpieceH">-</dd>
+          </div>
+          <div>
+            <dt>H заготовки с пробой</dt>
+            <dd id="workpieceHWithSample">-</dd>
+          </div>
+          <div>
+            <dt>D детали</dt>
+            <dd id="partOuterDiameter">-</dd>
+          </div>
+          <div>
+            <dt>D заготовки</dt>
+            <dd id="workpieceOuterDiameter">-</dd>
+          </div>
+          <div>
+            <dt>D заготовки с пробой</dt>
+            <dd id="workpieceOuterDiameterWithSample">-</dd>
+          </div>
+          <div>
+            <dt>d детали</dt>
+            <dd id="partInnerDiameter">-</dd>
+          </div>
+          <div>
+            <dt>d заготовки</dt>
+            <dd id="workpieceInnerDiameter">-</dd>
+          </div>
+          <div>
+            <dt>d заготовки с пробой</dt>
+            <dd id="workpieceInnerDiameterWithSample">-</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="results-block preview-block">
+        <div class="block-header">
+          <h3>Схема кольца</h3>
+          <p>Оперативный SVG-просмотр расчетной геометрии.</p>
+        </div>
+        <svg id="ring-preview" class="preview" viewBox="0 0 320 320" role="img" aria-label="Предпросмотр чертежа кольца">
+          <rect width="320" height="320" rx="8" class="preview-bg"></rect>
+          <circle id="outer-ring" cx="160" cy="160" r="110" class="outer-ring"></circle>
+          <circle id="inner-ring" cx="160" cy="160" r="62" class="inner-ring"></circle>
+          <text x="160" y="302" text-anchor="middle" class="preview-caption">Расчетная схема кольца</text>
+        </svg>
+      </section>
+
+      <div class="result-actions">
+        <a class="secondary-button" href="/">Рассчитать другую деталь</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="/results.js"></script>
+</body>
+</html>

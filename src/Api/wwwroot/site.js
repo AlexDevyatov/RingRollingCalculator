@@ -1,35 +1,20 @@
 const form = document.getElementById("calculation-form");
-const statusElement = document.getElementById("status");
-const recommendationElement = document.getElementById("recommendation");
 const xInput = form.elements.namedItem("x");
 const zOutput = document.getElementById("derived-z");
+const submitButton = form.querySelector('button[type="submit"]');
+const formErrorElement = document.getElementById("form-error");
+const calculationInputStorageKey = "ring-calculation-input";
+const calculationResultStorageKey = "ring-calculation-result";
 
-const resultFields = {
-  h1: document.getElementById("h1"),
-  h2: document.getElementById("h2"),
-  workpieceH: document.getElementById("workpieceH"),
-  workpieceHWithSample: document.getElementById("workpieceHWithSample"),
-  partOuterDiameter: document.getElementById("partOuterDiameter"),
-  workpieceOuterDiameter: document.getElementById("workpieceOuterDiameter"),
-  workpieceOuterDiameterWithSample: document.getElementById("workpieceOuterDiameterWithSample"),
-  partInnerDiameter: document.getElementById("partInnerDiameter"),
-  workpieceInnerDiameter: document.getElementById("workpieceInnerDiameter"),
-  workpieceInnerDiameterWithSample: document.getElementById("workpieceInnerDiameterWithSample")
-};
-
-const ringPreview = {
-  svg: document.getElementById("ring-preview"),
-  outer: document.getElementById("outer-ring"),
-  inner: document.getElementById("inner-ring")
-};
-
+restoreFormValues();
 syncDerivedFields();
 xInput.addEventListener("input", syncDerivedFields);
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
-  statusElement.textContent = "Выполняется расчет...";
+  setFormError("");
+  setSubmitState(true);
   syncDerivedFields();
 
   const formData = new FormData(form);
@@ -55,35 +40,14 @@ form.addEventListener("submit", async (event) => {
       throw new Error(errorMessage);
     }
 
-    renderResult(body);
-    statusElement.textContent = "Расчет завершен.";
+    sessionStorage.setItem(calculationInputStorageKey, JSON.stringify(payload));
+    sessionStorage.setItem(calculationResultStorageKey, JSON.stringify(body));
+    window.location.assign("/results.html");
   } catch (error) {
-    statusElement.textContent = "Ошибка расчета.";
-    recommendationElement.textContent = error.message;
+    setFormError(error instanceof Error ? error.message : "Не удалось выполнить расчет.");
+    setSubmitState(false);
   }
 });
-
-function renderResult(result) {
-  resultFields.h1.textContent = `${result.h1} мм`;
-  resultFields.h2.textContent = `${result.h2} мм`;
-  resultFields.workpieceH.textContent = formatRange(result.workpieceHBase, result.workpieceHDelta);
-  resultFields.workpieceHWithSample.textContent = formatRange(result.workpieceHWithSampleBase, result.workpieceHWithSampleDelta);
-  resultFields.partOuterDiameter.textContent = `${result.partOuterDiameter} мм`;
-  resultFields.workpieceOuterDiameter.textContent = formatRange(result.workpieceOuterDiameterBase, result.workpieceOuterDiameterDelta);
-  resultFields.workpieceOuterDiameterWithSample.textContent = formatRange(result.workpieceOuterDiameterWithSampleBase, result.workpieceOuterDiameterWithSampleDelta);
-  resultFields.partInnerDiameter.textContent = `${result.partInnerDiameter} мм`;
-  resultFields.workpieceInnerDiameter.textContent = formatRange(result.workpieceInnerDiameterBase, result.workpieceInnerDiameterDelta);
-  resultFields.workpieceInnerDiameterWithSample.textContent = formatRange(result.workpieceInnerDiameterWithSampleBase, result.workpieceInnerDiameterWithSampleDelta);
-  recommendationElement.textContent = result.recommendation;
-
-  ringPreview.svg.setAttribute("viewBox", `0 0 ${result.drawing.viewBoxSize} ${result.drawing.viewBoxSize}`);
-  ringPreview.outer.setAttribute("cx", result.drawing.center);
-  ringPreview.outer.setAttribute("cy", result.drawing.center);
-  ringPreview.outer.setAttribute("r", result.drawing.outerRadius);
-  ringPreview.inner.setAttribute("cx", result.drawing.center);
-  ringPreview.inner.setAttribute("cy", result.drawing.center);
-  ringPreview.inner.setAttribute("r", result.drawing.innerRadius);
-}
 
 function syncDerivedFields() {
   const xValue = Number(xInput.value);
@@ -93,6 +57,38 @@ function syncDerivedFields() {
   zOutput.textContent = zValue.toString();
 }
 
-function formatRange(baseValue, deltaValue) {
-  return `${baseValue} ± ${deltaValue} мм`;
+function restoreFormValues() {
+  const storedInput = sessionStorage.getItem(calculationInputStorageKey);
+
+  if (storedInput === null) {
+    return;
+  }
+
+  const values = JSON.parse(storedInput);
+
+  for (const [key, value] of Object.entries(values)) {
+    const field = form.elements.namedItem(key);
+
+    if (field instanceof HTMLInputElement) {
+      field.value = String(value);
+    }
+  }
+}
+
+function setFormError(value) {
+  if (formErrorElement === null) {
+    return;
+  }
+
+  formErrorElement.textContent = value;
+  formErrorElement.hidden = value.length === 0;
+}
+
+function setSubmitState(isSubmitting) {
+  if (!(submitButton instanceof HTMLButtonElement)) {
+    return;
+  }
+
+  submitButton.disabled = isSubmitting;
+  submitButton.textContent = isSubmitting ? "Выполняется расчет..." : "Выполнить расчет";
 }
